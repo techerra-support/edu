@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard – EduAnalytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📘 Student Dashboard</h1>
+  <p>Welcome back, <strong>{{ current_user.name }}</strong></p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">📚</div>
+    <div class="stat-label">Courses Enrolled</div>
+    <div class="stat-value">{{ course_data|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📊</div>
+    <div class="stat-label">Average Score</div>
+    <div class="stat-value">
+      {% if course_data %}{{ "%.1f"|format(course_data|map(attribute='score')|list|sum / course_data|length) }}%{% else %}N/A{% endif %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏫</div>
+    <div class="stat-label">Avg Attendance</div>
+    <div class="stat-value">
+      {% if course_data %}{{ "%.1f"|format(course_data|map(attribute='attendance')|list|sum / course_data|length) }}%{% else %}N/A{% endif %}
+    </div>
+  </div>
+  <div class="stat-card risk-{{ overall_risk|lower }}">
+    <div class="stat-icon">
+      {% if overall_risk == 'HIGH' %}🔴{% elif overall_risk == 'MEDIUM' %}🟡{% else %}🟢{% endif %}
+    </div>
+    <div class="stat-label">Overall Risk</div>
+    <div class="stat-value">{{ overall_risk }}</div>
+  </div>
+</div>
+
+{% if course_data %}
+<div class="card">
+  <h2>📋 Course Performance</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Course Code</th>
+          <th>Course Title</th>
+          <th>Score</th>
+          <th>Attendance</th>
+          <th>Risk Level</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in course_data %}
+        <tr>
+          <td><strong>{{ c.course_code }}</strong></td>
+          <td>{{ c.course_title }}</td>
+          <td>
+            <div class="progress-bar-wrapper">
+              <div class="progress-bar score-bar" style="width:{{ c.score }}%"></div>
+              <span>{{ "%.1f"|format(c.score) }}%</span>
+            </div>
+          </td>
+          <td>
+            <div class="progress-bar-wrapper">
+              <div class="progress-bar att-bar" style="width:{{ c.attendance }}%"></div>
+              <span>{{ "%.1f"|format(c.attendance) }}%</span>
+            </div>
+          </td>
+          <td><span class="badge badge-{{ c.risk_level|lower }}">{{ c.risk_level }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card empty-state">
+  <div class="empty-icon">📋</div>
+  <h3>No grades recorded yet</h3>
+  <p>Your grades and attendance will appear here once they are added by your lecturer or admin.</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>💡 Personalized Recommendations</h2>
+  <div class="risk-banner risk-{{ overall_risk|lower }}">
+    <strong>Your current risk level is {{ overall_risk }}</strong>
+    {% if overall_risk == 'HIGH' %}
+      – Immediate action required!
+    {% elif overall_risk == 'MEDIUM' %}
+      – Some areas need attention.
+    {% else %}
+      – Keep up the great work!
+    {% endif %}
+  </div>
+  <ul class="rec-list">
+    {% for rec in recommendations %}
+    <li>{{ rec }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

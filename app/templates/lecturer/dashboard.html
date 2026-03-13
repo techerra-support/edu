@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Lecturer Dashboard – EduAnalytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>👨‍🏫 Lecturer Dashboard</h1>
+  <p>Welcome, <strong>{{ current_user.name }}</strong></p>
+</div>
+
+{% if not course_stats %}
+<div class="card empty-state">
+  <div class="empty-icon">📋</div>
+  <h3>No courses assigned yet</h3>
+  <p>Ask an administrator to assign courses to your account.</p>
+</div>
+{% endif %}
+
+{% for cs in course_stats %}
+<div class="card">
+  <div class="course-header">
+    <div>
+      <h2>{{ cs.course.course_code }} – {{ cs.course.title }}</h2>
+      {% if cs.course.department %}<p class="text-muted">{{ cs.course.department }}</p>{% endif %}
+    </div>
+    <div class="course-kpis">
+      <div class="kpi"><span class="kpi-val">{{ cs.total }}</span><span class="kpi-label">Students</span></div>
+      <div class="kpi"><span class="kpi-val">{{ cs.avg_score }}%</span><span class="kpi-label">Avg Score</span></div>
+      <div class="kpi"><span class="kpi-val">{{ cs.avg_attendance }}%</span><span class="kpi-label">Avg Attendance</span></div>
+      <div class="kpi at-risk"><span class="kpi-val">{{ cs.at_risk|length }}</span><span class="kpi-label">At-Risk</span></div>
+    </div>
+  </div>
+
+  {% if cs.at_risk %}
+  <div class="alert alert-danger at-risk-banner">
+    🚨 <strong>{{ cs.at_risk|length }} student(s) at HIGH risk</strong> in this course
+  </div>
+  {% endif %}
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr><th>Student</th><th>Score</th><th>Attendance</th><th>Risk</th></tr>
+      </thead>
+      <tbody>
+        {% for s in cs.students %}
+        <tr class="{% if s.risk_level == 'HIGH' %}row-danger{% elif s.risk_level == 'MEDIUM' %}row-warning{% endif %}">
+          <td>{{ s.name }}</td>
+          <td>{{ "%.1f"|format(s.score) }}%</td>
+          <td>{{ "%.1f"|format(s.attendance) }}%</td>
+          <td><span class="badge badge-{{ s.risk_level|lower }}">{{ s.risk_level }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

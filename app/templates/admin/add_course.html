@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Add Course – EduAnalytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📚 Add New Course</h1>
+</div>
+<div class="form-card">
+  <form method="POST" action="{{ url_for('admin.add_course') }}">
+    <div class="form-group">
+      <label>Course Code <span class="required">*</span></label>
+      <input type="text" name="course_code" placeholder="e.g. CSC201" required>
+    </div>
+    <div class="form-group">
+      <label>Course Title <span class="required">*</span></label>
+      <input type="text" name="title" placeholder="e.g. Introduction to Programming" required>
+    </div>
+    <div class="form-group">
+      <label>Department</label>
+      <input type="text" name="department" placeholder="e.g. Computer Science">
+    </div>
+    <div class="form-group">
+      <label>Assign Lecturer</label>
+      <select name="lecturer_id">
+        <option value="">— None —</option>
+        {% for l in lecturers %}
+        <option value="{{ l.id }}">{{ l.name }} ({{ l.email }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Add Course</button>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
