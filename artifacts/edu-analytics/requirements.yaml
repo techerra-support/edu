@@ -1,0 +1,21 @@
+packages:
+  "recharts": "For rendering data visualization charts (bar, histogram, pie) on the dashboards"
+  "papaparse": "For parsing uploaded CSV files for grades and attendance client-side"
+  "@types/papaparse": "TypeScript definitions for papaparse"
+  "framer-motion": "For smooth page transitions and interactive animations across the application"
+  "lucide-react": "For beautiful consistent iconography"
+  "clsx": "For conditionally joining utility classes"
+  "tailwind-merge": "For safely merging tailwind classes"
+
+images:
+  - path: "artifacts/edu-analytics/public/images/auth-bg.png"
+    description: "Abstract modern geometric background with soft overlapping translucent shapes in deep academic blues and crisp whites, conveying data, education, and professional intelligence."
+    aspect_ratio: "16:9"
+  - path: "artifacts/edu-analytics/public/images/logo-icon.png"
+    description: "Minimalist modern logo mark representing educational analytics, combining a graduation cap motif with a subtle data bar chart, monochrome deep blue."
+    aspect_ratio: "1:1"
+
+notes:
+  - Using localStorage for JWT token storage as requested by backend implementation.
+  - The API requires standard relative paths (/api/*).
+  - Assumes @workspace/api-client-react provides the generated API hooks.

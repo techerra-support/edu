@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Educational Analytics API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: analytics
+    description: Analytics operations
 paths:
   /healthz:
     get:
@@ -24,7 +27,142 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "409":
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current user info
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserInfo"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /analytics/predict:
+    post:
+      operationId: predictRisk
+      tags: [analytics]
+      summary: Predict student risk levels
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictRequest"
+      responses:
+        "200":
+          description: Predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentPrediction"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /analytics/recommend:
+    post:
+      operationId: getRecommendations
+      tags: [analytics]
+      summary: Get recommendations for students
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendRequest"
+      responses:
+        "200":
+          description: Recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentRecommendation"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +172,174 @@ components:
       required:
         - status
 
+    MessageResponse:
+      type: object
+      properties:
+        msg:
+          type: string
+      required:
+        - msg
+
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        role:
+          type: string
+          enum: [student, lecturer, admin]
+          default: student
+      required:
+        - email
+        - password
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        role:
+          type: string
+        email:
+          type: string
+      required:
+        - access_token
+        - role
+        - email
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        role:
+          type: string
+      required:
+        - id
+        - email
+        - role
+
+    GradeRecord:
+      type: object
+      properties:
+        student_id:
+          type: integer
+        course:
+          type: string
+        score:
+          type: number
+      required:
+        - student_id
+        - course
+        - score
+
+    AttendanceRecord:
+      type: object
+      properties:
+        student_id:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - student_id
+        - percentage
+
+    PredictRequest:
+      type: object
+      properties:
+        grades:
+          type: array
+          items:
+            $ref: "#/components/schemas/GradeRecord"
+        attendance:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendanceRecord"
+      required:
+        - grades
+        - attendance
+
+    StudentPrediction:
+      type: object
+      properties:
+        student_id:
+          type: integer
+        course:
+          type: string
+        score:
+          type: number
+        attendance:
+          type: number
+        risk_probability:
+          type: number
+        risk_level:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+      required:
+        - student_id
+        - course
+        - score
+        - attendance
+        - risk_probability
+        - risk_level
+
+    RecommendStudent:
+      type: object
+      properties:
+        student_id:
+          type: integer
+        course:
+          type: string
+        risk_level:
+          type: string
+      required:
+        - student_id
+        - course
+        - risk_level
+
+    RecommendRequest:
+      type: object
+      properties:
+        students:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecommendStudent"
+      required:
+        - students
+
+    StudentRecommendation:
+      type: object
+      properties:
+        student_id:
+          type: integer
+        course:
+          type: string
+        risk_level:
+          type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+      required:
+        - student_id
+        - course
+        - risk_level
+        - recommendations
