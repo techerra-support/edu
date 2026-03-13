@@ -3,12 +3,11 @@
  * Do not edit manually.
  * Api
  * Educational Analytics API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -20,28 +19,26 @@ export const HealthCheckResponse = zod.object({
  */
 export const registerUserBodyPasswordMin = 6;
 
-export const registerUserBodyRoleDefault = `student`;
-
 export const RegisterUserBody = zod.object({
+  name: zod.string(),
   email: zod.string().email(),
   password: zod.string().min(registerUserBodyPasswordMin),
-  role: zod
-    .enum(["student", "lecturer", "admin"])
-    .default(registerUserBodyRoleDefault),
+  role: zod.enum(["student", "teacher", "admin"]),
 });
 
 /**
  * @summary Login
  */
 export const LoginUserBody = zod.object({
-  email: zod.string().email(),
+  email: zod.string(),
   password: zod.string(),
 });
 
 export const LoginUserResponse = zod.object({
   access_token: zod.string(),
   role: zod.string(),
-  email: zod.string(),
+  name: zod.string(),
+  status: zod.string(),
 });
 
 /**
@@ -49,58 +46,236 @@ export const LoginUserResponse = zod.object({
  */
 export const GetCurrentUserResponse = zod.object({
   id: zod.number(),
+  name: zod.string(),
   email: zod.string(),
   role: zod.string(),
+  status: zod.string(),
+  createdAt: zod.string(),
 });
 
 /**
- * @summary Predict student risk levels
+ * @summary Get logged-in student's grades, attendance and progress per course
  */
-export const PredictRiskBody = zod.object({
-  grades: zod.array(
+export const GetStudentDashboardResponse = zod.object({
+  student: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    email: zod.string(),
+    role: zod.string(),
+    status: zod.string(),
+    createdAt: zod.string(),
+  }),
+  courses: zod.array(
     zod.object({
-      student_id: zod.number(),
-      course: zod.string(),
+      courseId: zod.number(),
+      courseCode: zod.string(),
+      courseTitle: zod.string(),
       score: zod.number(),
+      attendance: zod.number(),
+      riskLevel: zod.enum(["LOW", "MEDIUM", "HIGH"]),
     }),
   ),
-  attendance: zod.array(
-    zod.object({
-      student_id: zod.number(),
-      percentage: zod.number(),
-    }),
-  ),
+  overallScore: zod.number(),
+  overallAttendance: zod.number(),
+  overallRisk: zod.enum(["LOW", "MEDIUM", "HIGH"]),
 });
-
-export const PredictRiskResponseItem = zod.object({
-  student_id: zod.number(),
-  course: zod.string(),
-  score: zod.number(),
-  attendance: zod.number(),
-  risk_probability: zod.number(),
-  risk_level: zod.enum(["LOW", "MEDIUM", "HIGH"]),
-});
-export const PredictRiskResponse = zod.array(PredictRiskResponseItem);
 
 /**
- * @summary Get recommendations for students
+ * @summary Get courses assigned to this teacher
  */
-export const GetRecommendationsBody = zod.object({
-  students: zod.array(
+export const GetTeacherCoursesResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  teacherId: zod.number().nullish(),
+  teacherName: zod.string().nullish(),
+  studentCount: zod.number(),
+});
+export const GetTeacherCoursesResponse = zod.array(
+  GetTeacherCoursesResponseItem,
+);
+
+/**
+ * @summary Get all students enrolled in a course with their grades and attendance
+ */
+export const GetCourseStudentsParams = zod.object({
+  courseId: zod.coerce.number(),
+});
+
+export const GetCourseStudentsResponseItem = zod.object({
+  studentId: zod.number(),
+  studentName: zod.string(),
+  email: zod.string(),
+  score: zod.number().nullish(),
+  attendance: zod.number().nullish(),
+  riskLevel: zod.enum(["LOW", "MEDIUM", "HIGH"]).nullish(),
+});
+export const GetCourseStudentsResponse = zod.array(
+  GetCourseStudentsResponseItem,
+);
+
+/**
+ * @summary Add or update a student grade
+ */
+export const UpsertGradeBody = zod.object({
+  studentId: zod.number(),
+  courseId: zod.number(),
+  score: zod.number(),
+});
+
+export const UpsertGradeResponse = zod.object({
+  msg: zod.string(),
+});
+
+/**
+ * @summary Add or update a student attendance record
+ */
+export const UpsertAttendanceBody = zod.object({
+  studentId: zod.number(),
+  courseId: zod.number(),
+  percentage: zod.number(),
+});
+
+export const UpsertAttendanceResponse = zod.object({
+  msg: zod.string(),
+});
+
+/**
+ * @summary System-wide stats for admin
+ */
+export const GetAdminOverviewResponse = zod.object({
+  totalStudents: zod.number(),
+  totalTeachers: zod.number(),
+  totalCourses: zod.number(),
+  pendingTeachers: zod.number(),
+  atRiskStudents: zod.number(),
+  courseStats: zod.array(
     zod.object({
-      student_id: zod.number(),
-      course: zod.string(),
-      risk_level: zod.string(),
+      courseCode: zod.string(),
+      courseTitle: zod.string(),
+      avgScore: zod.number(),
+      avgAttendance: zod.number(),
+      atRisk: zod.number(),
+      studentCount: zod.number(),
     }),
   ),
 });
 
-export const GetRecommendationsResponseItem = zod.object({
-  student_id: zod.number(),
-  course: zod.string(),
-  risk_level: zod.string(),
-  recommendations: zod.array(zod.string()),
+/**
+ * @summary List all users
+ */
+export const ListUsersResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.string(),
+  status: zod.string(),
+  createdAt: zod.string(),
 });
-export const GetRecommendationsResponse = zod.array(
-  GetRecommendationsResponseItem,
-);
+export const ListUsersResponse = zod.array(ListUsersResponseItem);
+
+/**
+ * @summary Edit a user (name, role, status)
+ */
+export const UpdateUserParams = zod.object({
+  userId: zod.coerce.number(),
+});
+
+export const UpdateUserBody = zod.object({
+  name: zod.string().optional(),
+  role: zod.string().optional(),
+  status: zod.string().optional(),
+});
+
+export const UpdateUserResponse = zod.object({
+  msg: zod.string(),
+});
+
+/**
+ * @summary Delete a user
+ */
+export const DeleteUserParams = zod.object({
+  userId: zod.coerce.number(),
+});
+
+export const DeleteUserResponse = zod.object({
+  msg: zod.string(),
+});
+
+/**
+ * @summary Approve a pending teacher account
+ */
+export const ApproveTeacherParams = zod.object({
+  userId: zod.coerce.number(),
+});
+
+export const ApproveTeacherResponse = zod.object({
+  msg: zod.string(),
+});
+
+/**
+ * @summary List all courses
+ */
+export const ListCoursesResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  teacherId: zod.number().nullish(),
+  teacherName: zod.string().nullish(),
+  studentCount: zod.number(),
+});
+export const ListCoursesResponse = zod.array(ListCoursesResponseItem);
+
+/**
+ * @summary Create a new course
+ */
+export const CreateCourseBody = zod.object({
+  code: zod.string(),
+  title: zod.string(),
+  teacherId: zod.number().nullish(),
+});
+
+/**
+ * @summary Enroll a student in a course
+ */
+export const EnrollStudentBody = zod.object({
+  studentId: zod.number(),
+  courseId: zod.number(),
+});
+
+export const EnrollStudentResponse = zod.object({
+  msg: zod.string(),
+});
+
+/**
+ * @summary Get all conversations for current user
+ */
+export const GetMessagesResponseItem = zod.object({
+  id: zod.number(),
+  senderId: zod.number(),
+  senderName: zod.string(),
+  receiverId: zod.number(),
+  receiverName: zod.string(),
+  content: zod.string(),
+  read: zod.boolean(),
+  createdAt: zod.string(),
+});
+export const GetMessagesResponse = zod.array(GetMessagesResponseItem);
+
+/**
+ * @summary Send a message
+ */
+export const SendMessageBody = zod.object({
+  receiverId: zod.number(),
+  content: zod.string(),
+});
+
+/**
+ * @summary Get users this user can message
+ */
+export const GetContactsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  role: zod.string(),
+});
+export const GetContactsResponse = zod.array(GetContactsResponseItem);

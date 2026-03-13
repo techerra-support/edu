@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Educational Analytics API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export type RegisterRequestRole =
@@ -11,6 +11,6 @@ export type RegisterRequestRole =
 
 export const RegisterRequestRole = {
   student: "student",
-  lecturer: "lecturer",
+  teacher: "teacher",
   admin: "admin",
 } as const;

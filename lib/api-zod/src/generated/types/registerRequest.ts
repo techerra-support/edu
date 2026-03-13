@@ -3,13 +3,14 @@
  * Do not edit manually.
  * Api
  * Educational Analytics API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { RegisterRequestRole } from "./registerRequestRole";
 
 export interface RegisterRequest {
+  name: string;
   email: string;
   /** @minLength 6 */
   password: string;
-  role?: RegisterRequestRole;
+  role: RegisterRequestRole;
 }

@@ -3,10 +3,11 @@
  * Do not edit manually.
  * Api
  * Educational Analytics API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
-export interface AttendanceRecord {
-  student_id: number;
+export interface UpsertAttendanceRequest {
+  studentId: number;
+  courseId: number;
   percentage: number;
 }

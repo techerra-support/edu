@@ -1,127 +1,163 @@
-import { useState } from 'react';
-import { Link } from 'wouter';
-import { useAuth } from '@/hooks/use-auth';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
-import { motion } from 'framer-motion';
-import { Activity } from 'lucide-react';
-import { RegisterRequestRole } from '@workspace/api-client-react';
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { useRegisterUser } from "@workspace/api-client-react";
+import { GraduationCap, Loader2, Mail, Lock, User, Shield } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Signup() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState<RegisterRequestRole>('student');
-  const { register, isRegistering } = useAuth();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"student" | "teacher" | "admin">("student");
+  const [error, setError] = useState("");
+  
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const registerMutation = useRegisterUser();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password || password.length < 6) {
-      toast({ title: "Validation Error", description: "Please provide a valid email and password (min 6 chars).", variant: "destructive" });
-      return;
-    }
+    setError("");
+
     try {
-      await register({ email, password, role });
-      toast({ title: "Account created", description: "Please sign in with your new credentials." });
-    } catch (err: any) {
-      toast({ 
-        title: "Registration Failed", 
-        description: err.message || "Email might already be in use.", 
-        variant: "destructive" 
+      await registerMutation.mutateAsync({
+        data: { name, email, password, role }
       });
+      toast({ title: "Account created! Please log in." });
+      setLocation("/login");
+    } catch (err: any) {
+      setError(err.message || "Registration failed");
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-50">
-      <div className="absolute inset-0 z-0">
-        <img 
-          src={`${import.meta.env.BASE_URL}images/auth-bg.png`} 
-          alt="Abstract Background" 
-          className="w-full h-full object-cover opacity-60"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-50 via-slate-50/80 to-transparent"></div>
-      </div>
-
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="z-10 w-full max-w-md px-4"
-      >
-        <div className="flex justify-center mb-8">
-          <div className="bg-primary p-3 rounded-2xl shadow-lg shadow-primary/20">
-            <Activity className="w-8 h-8 text-white" />
+    <div className="min-h-screen flex">
+      {/* Left side - Form */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white">
+        <div className="w-full max-w-md">
+          <div className="lg:hidden flex items-center gap-2 text-primary font-display font-bold text-2xl mb-8">
+            <GraduationCap className="w-8 h-8" />
+            <span>EduMetrics</span>
           </div>
-        </div>
-        
-        <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white/90 backdrop-blur-xl rounded-3xl">
-          <CardHeader className="space-y-1 pb-6 text-center">
-            <CardTitle className="text-3xl font-display font-bold tracking-tight text-slate-900">Create Account</CardTitle>
-            <CardDescription className="text-slate-500 text-base">
-              Join the educational analytics platform
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-slate-700 font-medium">Email address</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="name@university.edu" 
+
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold text-slate-900 mb-2">Create an account</h2>
+            <p className="text-slate-500">Join EduMetrics to start analyzing data.</p>
+          </div>
+
+          {error && (
+            <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 text-sm font-medium">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Full Name</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                  <User className="w-5 h-5" />
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400"
+                  placeholder="John Doe"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Email Address</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <input
+                  type="email"
+                  required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="rounded-xl px-4 py-6 bg-slate-50/50 border-slate-200 focus-visible:ring-primary/20"
+                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400"
+                  placeholder="name@university.edu"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-slate-700 font-medium">Password</Label>
-                <Input 
-                  id="password" 
-                  type="password" 
-                  placeholder="Min 6 characters"
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Password</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="rounded-xl px-4 py-6 bg-slate-50/50 border-slate-200 focus-visible:ring-primary/20"
+                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400"
+                  placeholder="••••••••"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="role" className="text-slate-700 font-medium">I am a...</Label>
-                <Select value={role} onValueChange={(val: any) => setRole(val)}>
-                  <SelectTrigger className="rounded-xl h-12 bg-slate-50/50 border-slate-200">
-                    <SelectValue placeholder="Select a role" />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl">
-                    <SelectItem value="student">Student</SelectItem>
-                    <SelectItem value="lecturer">Lecturer</SelectItem>
-                    <SelectItem value="admin">Administrator</SelectItem>
-                  </SelectContent>
-                </Select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Role</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                  <Shield className="w-5 h-5" />
+                </div>
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as any)}
+                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all appearance-none"
+                >
+                  <option value="student">Student</option>
+                  <option value="teacher">Teacher (Requires Approval)</option>
+                  <option value="admin">Administrator</option>
+                </select>
               </div>
-              <Button 
-                type="submit" 
-                className="w-full py-6 rounded-xl text-base font-semibold shadow-lg shadow-primary/25 hover:-translate-y-0.5 transition-all mt-2"
-                disabled={isRegistering}
-              >
-                {isRegistering ? "Creating account..." : "Sign up"}
-              </Button>
-            </form>
-          </CardContent>
-          <CardFooter className="flex justify-center border-t border-slate-100 pt-6">
-            <p className="text-sm text-slate-600">
-              Already have an account?{" "}
-              <Link href="/login" className="font-semibold text-primary hover:text-primary/80 transition-colors">
-                Sign in
-              </Link>
-            </p>
-          </CardFooter>
-        </Card>
-      </motion.div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={registerMutation.isPending}
+              className="w-full py-3.5 px-4 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl shadow-lg shadow-primary/25 transition-all flex items-center justify-center disabled:opacity-70 mt-2"
+            >
+              {registerMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : "Create Account"}
+            </button>
+          </form>
+
+          <p className="mt-8 text-center text-sm text-slate-600">
+            Already have an account?{" "}
+            <Link href="/login" className="font-semibold text-primary hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </div>
+
+      {/* Right side - Image */}
+      <div className="hidden lg:flex w-1/2 relative bg-slate-900 items-center justify-center overflow-hidden">
+        <img 
+          src={`${import.meta.env.BASE_URL}images/auth-bg.png`} 
+          alt="Abstract geometric background" 
+          className="absolute inset-0 w-full h-full object-cover opacity-80 mix-blend-overlay"
+        />
+        <div className="relative z-10 p-12 text-white max-w-lg">
+          <div className="flex items-center gap-3 mb-8 text-white/90">
+            <GraduationCap className="w-10 h-10" />
+            <span className="font-display font-bold text-3xl tracking-tight">EduMetrics</span>
+          </div>
+          <h1 className="text-5xl font-display font-bold mb-6 leading-tight">Identify Risk Early.</h1>
+          <p className="text-lg text-white/70 leading-relaxed">
+            Join the platform that turns raw educational data into predictive models to support student retention.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

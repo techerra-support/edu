@@ -5,10 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatPercent(value: number) {
-  return `${value.toFixed(1)}%`
-}
-
-export function formatScore(value: number) {
-  return value.toFixed(1)
+export function getAuthHeaders() {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }

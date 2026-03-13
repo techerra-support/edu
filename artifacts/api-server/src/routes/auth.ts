@@ -11,38 +11,35 @@ import {
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
-
 const JWT_SECRET = process.env.JWT_SECRET || "your-jwt-secret-change-in-production";
 
 router.post("/register", async (req, res) => {
   const parsed = RegisterUserBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ msg: "Email and password are required" });
+    res.status(400).json({ msg: "Name, email, password, and role are required" });
     return;
   }
 
-  const { email, password, role } = parsed.data;
+  const { name, email, password, role } = parsed.data;
 
-  const existing = await db
-    .select()
-    .from(usersTable)
-    .where(eq(usersTable.email, email))
-    .limit(1);
-
+  const existing = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
   if (existing.length > 0) {
     res.status(409).json({ msg: "User with this email already exists" });
     return;
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
+  // Teachers start as pending; students and admins are active immediately
+  const status = role === "teacher" ? "pending" : "active";
 
-  await db.insert(usersTable).values({
-    email,
-    passwordHash,
-    role: role ?? "student",
-  });
+  await db.insert(usersTable).values({ name, email, passwordHash, role, status });
 
-  res.status(201).json({ msg: "User created successfully" });
+  const msg =
+    role === "teacher"
+      ? "Account created. Please wait for admin approval before logging in."
+      : "User created successfully";
+
+  res.status(201).json({ msg });
 });
 
 router.post("/login", async (req, res) => {
@@ -54,12 +51,7 @@ router.post("/login", async (req, res) => {
 
   const { email, password } = parsed.data;
 
-  const users = await db
-    .select()
-    .from(usersTable)
-    .where(eq(usersTable.email, email))
-    .limit(1);
-
+  const users = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
   if (users.length === 0) {
     res.status(401).json({ msg: "Bad email or password" });
     return;
@@ -67,14 +59,23 @@ router.post("/login", async (req, res) => {
 
   const user = users[0];
   const passwordMatch = await bcrypt.compare(password, user.passwordHash);
-
   if (!passwordMatch) {
     res.status(401).json({ msg: "Bad email or password" });
     return;
   }
 
+  if (user.status === "pending") {
+    res.status(403).json({ msg: "Your account is pending admin approval. Please wait." });
+    return;
+  }
+
+  if (user.status === "suspended") {
+    res.status(403).json({ msg: "Your account has been suspended. Contact an administrator." });
+    return;
+  }
+
   const token = jwt.sign(
-    { userId: user.id, role: user.role, email: user.email },
+    { userId: user.id, role: user.role, email: user.email, name: user.name },
     JWT_SECRET,
     { expiresIn: "7d" }
   );
@@ -82,7 +83,8 @@ router.post("/login", async (req, res) => {
   const data = LoginUserResponse.parse({
     access_token: token,
     role: user.role,
-    email: user.email,
+    name: user.name,
+    status: user.status,
   });
 
   res.json(data);
@@ -98,15 +100,23 @@ router.get("/me", async (req, res) => {
   const token = authHeader.slice(7);
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as {
-      userId: number;
-      role: string;
-      email: string;
+      userId: number; role: string; email: string; name: string;
     };
 
+    const users = await db.select().from(usersTable).where(eq(usersTable.id, decoded.userId)).limit(1);
+    if (users.length === 0) {
+      res.status(401).json({ msg: "User not found" });
+      return;
+    }
+
+    const user = users[0];
     const data = GetCurrentUserResponse.parse({
-      id: decoded.userId,
-      email: decoded.email,
-      role: decoded.role,
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      createdAt: user.createdAt.toISOString(),
     });
 
     res.json(data);
@@ -115,4 +125,5 @@ router.get("/me", async (req, res) => {
   }
 });
 
+export { JWT_SECRET };
 export default router;

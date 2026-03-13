@@ -1,25 +1,24 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: Educational Analytics API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: auth
-    description: Authentication operations
-  - name: analytics
-    description: Analytics operations
+  - name: student
+  - name: teacher
+  - name: admin
+  - name: messages
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -83,6 +82,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
+        "403":
+          description: Account pending or suspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
 
   /auth/me:
     get:
@@ -93,23 +98,74 @@ paths:
         - bearerAuth: []
       responses:
         "200":
-          description: Current user info
+          description: Current user
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UserInfo"
-        "401":
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MessageResponse"
+                $ref: "#/components/schemas/UserProfile"
 
-  /analytics/predict:
+  # ── STUDENT endpoints ─────────────────────────────────────────
+  /student/dashboard:
+    get:
+      operationId: getStudentDashboard
+      tags: [student]
+      summary: Get logged-in student's grades, attendance and progress per course
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Student dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentDashboard"
+
+  # ── TEACHER endpoints ─────────────────────────────────────────
+  /teacher/courses:
+    get:
+      operationId: getTeacherCourses
+      tags: [teacher]
+      summary: Get courses assigned to this teacher
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseDetail"
+
+  /teacher/courses/{courseId}/students:
+    get:
+      operationId: getCourseStudents
+      tags: [teacher]
+      summary: Get all students enrolled in a course with their grades and attendance
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Students in course
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentCourseRecord"
+
+  /teacher/grades:
     post:
-      operationId: predictRisk
-      tags: [analytics]
-      summary: Predict student risk levels
+      operationId: upsertGrade
+      tags: [teacher]
+      summary: Add or update a student grade
       security:
         - bearerAuth: []
       requestBody:
@@ -117,28 +173,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PredictRequest"
+              $ref: "#/components/schemas/UpsertGradeRequest"
       responses:
         "200":
-          description: Predictions
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/StudentPrediction"
-        "400":
-          description: Bad request
+          description: Grade saved
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
 
-  /analytics/recommend:
+  /teacher/attendance:
     post:
-      operationId: getRecommendations
-      tags: [analytics]
-      summary: Get recommendations for students
+      operationId: upsertAttendance
+      tags: [teacher]
+      summary: Add or update a student attendance record
       security:
         - bearerAuth: []
       requestBody:
@@ -146,16 +194,225 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RecommendRequest"
+              $ref: "#/components/schemas/UpsertAttendanceRequest"
       responses:
         "200":
-          description: Recommendations
+          description: Attendance saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ── ADMIN endpoints ───────────────────────────────────────────
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [admin]
+      summary: System-wide stats for admin
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+
+  /admin/users:
+    get:
+      operationId: listUsers
+      tags: [admin]
+      summary: List all users
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of users
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/StudentRecommendation"
+                  $ref: "#/components/schemas/UserProfile"
+
+  /admin/users/{userId}:
+    put:
+      operationId: updateUser
+      tags: [admin]
+      summary: Edit a user (name, role, status)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+    delete:
+      operationId: deleteUser
+      tags: [admin]
+      summary: Delete a user
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/users/{userId}/approve:
+    post:
+      operationId: approveTeacher
+      tags: [admin]
+      summary: Approve a pending teacher account
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Teacher approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/courses:
+    get:
+      operationId: listCourses
+      tags: [admin]
+      summary: List all courses
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseDetail"
+    post:
+      operationId: createCourse
+      tags: [admin]
+      summary: Create a new course
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCourseRequest"
+      responses:
+        "201":
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/enroll:
+    post:
+      operationId: enrollStudent
+      tags: [admin]
+      summary: Enroll a student in a course
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnrollRequest"
+      responses:
+        "200":
+          description: Student enrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ── MESSAGES ─────────────────────────────────────────────────
+  /messages:
+    get:
+      operationId: getMessages
+      tags: [messages]
+      summary: Get all conversations for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MessageItem"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /messages/contacts:
+    get:
+      operationId: getContacts
+      tags: [messages]
+      summary: Get users this user can message
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContactItem"
 
 components:
   securitySchemes:
@@ -163,26 +420,27 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     MessageResponse:
       type: object
       properties:
         msg:
           type: string
-      required:
-        - msg
+      required: [msg]
 
     RegisterRequest:
       type: object
       properties:
+        name:
+          type: string
         email:
           type: string
           format: email
@@ -191,23 +449,17 @@ components:
           minLength: 6
         role:
           type: string
-          enum: [student, lecturer, admin]
-          default: student
-      required:
-        - email
-        - password
+          enum: [student, teacher, admin]
+      required: [name, email, password, role]
 
     LoginRequest:
       type: object
       properties:
         email:
           type: string
-          format: email
         password:
           type: string
-      required:
-        - email
-        - password
+      required: [email, password]
 
     LoginResponse:
       type: object
@@ -216,130 +468,232 @@ components:
           type: string
         role:
           type: string
-        email:
+        name:
           type: string
-      required:
-        - access_token
-        - role
-        - email
+        status:
+          type: string
+      required: [access_token, role, name, status]
 
-    UserInfo:
+    UserProfile:
       type: object
       properties:
         id:
           type: integer
+        name:
+          type: string
         email:
           type: string
         role:
           type: string
-      required:
-        - id
-        - email
-        - role
+        status:
+          type: string
+        createdAt:
+          type: string
+      required: [id, name, email, role, status, createdAt]
 
-    GradeRecord:
+    CourseGrade:
       type: object
       properties:
-        student_id:
+        courseId:
           type: integer
-        course:
+        courseCode:
+          type: string
+        courseTitle:
           type: string
         score:
           type: number
-      required:
-        - student_id
-        - course
-        - score
+        attendance:
+          type: number
+        riskLevel:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+      required: [courseId, courseCode, courseTitle, score, attendance, riskLevel]
 
-    AttendanceRecord:
+    StudentDashboard:
       type: object
       properties:
-        student_id:
+        student:
+          $ref: "#/components/schemas/UserProfile"
+        courses:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourseGrade"
+        overallScore:
+          type: number
+        overallAttendance:
+          type: number
+        overallRisk:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+      required: [student, courses, overallScore, overallAttendance, overallRisk]
+
+    CourseDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        title:
+          type: string
+        teacherId:
+          type: integer
+          nullable: true
+        teacherName:
+          type: string
+          nullable: true
+        studentCount:
+          type: integer
+      required: [id, code, title, studentCount]
+
+    StudentCourseRecord:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        email:
+          type: string
+        score:
+          type: number
+          nullable: true
+        attendance:
+          type: number
+          nullable: true
+        riskLevel:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+          nullable: true
+      required: [studentId, studentName, email]
+
+    UpsertGradeRequest:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        courseId:
+          type: integer
+        score:
+          type: number
+      required: [studentId, courseId, score]
+
+    UpsertAttendanceRequest:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        courseId:
           type: integer
         percentage:
           type: number
-      required:
-        - student_id
-        - percentage
+      required: [studentId, courseId, percentage]
 
-    PredictRequest:
+    AdminOverview:
       type: object
       properties:
-        grades:
-          type: array
-          items:
-            $ref: "#/components/schemas/GradeRecord"
-        attendance:
-          type: array
-          items:
-            $ref: "#/components/schemas/AttendanceRecord"
-      required:
-        - grades
-        - attendance
-
-    StudentPrediction:
-      type: object
-      properties:
-        student_id:
+        totalStudents:
           type: integer
-        course:
-          type: string
-        score:
-          type: number
-        attendance:
-          type: number
-        risk_probability:
-          type: number
-        risk_level:
-          type: string
-          enum: [LOW, MEDIUM, HIGH]
-      required:
-        - student_id
-        - course
-        - score
-        - attendance
-        - risk_probability
-        - risk_level
-
-    RecommendStudent:
-      type: object
-      properties:
-        student_id:
+        totalTeachers:
           type: integer
-        course:
-          type: string
-        risk_level:
-          type: string
-      required:
-        - student_id
-        - course
-        - risk_level
-
-    RecommendRequest:
-      type: object
-      properties:
-        students:
+        totalCourses:
+          type: integer
+        pendingTeachers:
+          type: integer
+        atRiskStudents:
+          type: integer
+        courseStats:
           type: array
           items:
-            $ref: "#/components/schemas/RecommendStudent"
-      required:
-        - students
+            $ref: "#/components/schemas/CourseStats"
+      required: [totalStudents, totalTeachers, totalCourses, pendingTeachers, atRiskStudents, courseStats]
 
-    StudentRecommendation:
+    CourseStats:
       type: object
       properties:
-        student_id:
+        courseCode:
+          type: string
+        courseTitle:
+          type: string
+        avgScore:
+          type: number
+        avgAttendance:
+          type: number
+        atRisk:
           type: integer
-        course:
+        studentCount:
+          type: integer
+      required: [courseCode, courseTitle, avgScore, avgAttendance, atRisk, studentCount]
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
           type: string
-        risk_level:
+        role:
           type: string
-        recommendations:
-          type: array
-          items:
-            type: string
-      required:
-        - student_id
-        - course
-        - risk_level
-        - recommendations
+        status:
+          type: string
+      required: []
+
+    CreateCourseRequest:
+      type: object
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+        teacherId:
+          type: integer
+          nullable: true
+      required: [code, title]
+
+    EnrollRequest:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        courseId:
+          type: integer
+      required: [studentId, courseId]
+
+    MessageItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        senderId:
+          type: integer
+        senderName:
+          type: string
+        receiverId:
+          type: integer
+        receiverName:
+          type: string
+        content:
+          type: string
+        read:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, senderId, senderName, receiverId, receiverName, content, read, createdAt]
+
+    SendMessageRequest:
+      type: object
+      properties:
+        receiverId:
+          type: integer
+        content:
+          type: string
+      required: [receiverId, content]
+
+    ContactItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+      required: [id, name, role]

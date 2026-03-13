@@ -3,21 +3,30 @@
  * Do not edit manually.
  * Api
  * Educational Analytics API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
-export * from "./attendanceRecord";
-export * from "./gradeRecord";
+export * from "./adminOverview";
+export * from "./contactItem";
+export * from "./courseDetail";
+export * from "./courseGrade";
+export * from "./courseGradeRiskLevel";
+export * from "./courseStats";
+export * from "./createCourseRequest";
+export * from "./enrollRequest";
 export * from "./healthStatus";
 export * from "./loginRequest";
 export * from "./loginResponse";
+export * from "./messageItem";
 export * from "./messageResponse";
-export * from "./predictRequest";
-export * from "./recommendRequest";
-export * from "./recommendStudent";
 export * from "./registerRequest";
 export * from "./registerRequestRole";
-export * from "./studentPrediction";
-export * from "./studentPredictionRiskLevel";
-export * from "./studentRecommendation";
-export * from "./userInfo";
+export * from "./sendMessageRequest";
+export * from "./studentCourseRecord";
+export * from "./studentCourseRecordRiskLevel";
+export * from "./studentDashboard";
+export * from "./studentDashboardOverallRisk";
+export * from "./updateUserRequest";
+export * from "./upsertAttendanceRequest";
+export * from "./upsertGradeRequest";
+export * from "./userProfile";

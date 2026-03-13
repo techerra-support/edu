@@ -3,11 +3,10 @@
  * Do not edit manually.
  * Api
  * Educational Analytics API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
-export interface UserInfo {
-  id: number;
-  email: string;
-  role: string;
+export interface EnrollRequest {
+  studentId: number;
+  courseId: number;
 }

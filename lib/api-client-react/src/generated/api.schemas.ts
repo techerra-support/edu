@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Educational Analytics API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -18,15 +18,16 @@ export type RegisterRequestRole =
 
 export const RegisterRequestRole = {
   student: "student",
-  lecturer: "lecturer",
+  teacher: "teacher",
   admin: "admin",
 } as const;
 
 export interface RegisterRequest {
+  name: string;
   email: string;
   /** @minLength 6 */
   password: string;
-  role?: RegisterRequestRole;
+  role: RegisterRequestRole;
 }
 
 export interface LoginRequest {
@@ -37,62 +38,147 @@ export interface LoginRequest {
 export interface LoginResponse {
   access_token: string;
   role: string;
-  email: string;
+  name: string;
+  status: string;
 }
 
-export interface UserInfo {
+export interface UserProfile {
   id: number;
+  name: string;
   email: string;
   role: string;
+  status: string;
+  createdAt: string;
 }
 
-export interface GradeRecord {
-  student_id: number;
-  course: string;
-  score: number;
-}
+export type CourseGradeRiskLevel =
+  (typeof CourseGradeRiskLevel)[keyof typeof CourseGradeRiskLevel];
 
-export interface AttendanceRecord {
-  student_id: number;
-  percentage: number;
-}
-
-export interface PredictRequest {
-  grades: GradeRecord[];
-  attendance: AttendanceRecord[];
-}
-
-export type StudentPredictionRiskLevel =
-  (typeof StudentPredictionRiskLevel)[keyof typeof StudentPredictionRiskLevel];
-
-export const StudentPredictionRiskLevel = {
+export const CourseGradeRiskLevel = {
   LOW: "LOW",
   MEDIUM: "MEDIUM",
   HIGH: "HIGH",
 } as const;
 
-export interface StudentPrediction {
-  student_id: number;
-  course: string;
+export interface CourseGrade {
+  courseId: number;
+  courseCode: string;
+  courseTitle: string;
   score: number;
   attendance: number;
-  risk_probability: number;
-  risk_level: StudentPredictionRiskLevel;
+  riskLevel: CourseGradeRiskLevel;
 }
 
-export interface RecommendStudent {
-  student_id: number;
-  course: string;
-  risk_level: string;
+export type StudentDashboardOverallRisk =
+  (typeof StudentDashboardOverallRisk)[keyof typeof StudentDashboardOverallRisk];
+
+export const StudentDashboardOverallRisk = {
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+} as const;
+
+export interface StudentDashboard {
+  student: UserProfile;
+  courses: CourseGrade[];
+  overallScore: number;
+  overallAttendance: number;
+  overallRisk: StudentDashboardOverallRisk;
 }
 
-export interface RecommendRequest {
-  students: RecommendStudent[];
+export interface CourseDetail {
+  id: number;
+  code: string;
+  title: string;
+  teacherId?: number | null;
+  teacherName?: string | null;
+  studentCount: number;
 }
 
-export interface StudentRecommendation {
-  student_id: number;
-  course: string;
-  risk_level: string;
-  recommendations: string[];
+export type StudentCourseRecordRiskLevel =
+  | (typeof StudentCourseRecordRiskLevel)[keyof typeof StudentCourseRecordRiskLevel]
+  | null;
+
+export const StudentCourseRecordRiskLevel = {
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+} as const;
+
+export interface StudentCourseRecord {
+  studentId: number;
+  studentName: string;
+  email: string;
+  score?: number | null;
+  attendance?: number | null;
+  riskLevel?: StudentCourseRecordRiskLevel;
+}
+
+export interface UpsertGradeRequest {
+  studentId: number;
+  courseId: number;
+  score: number;
+}
+
+export interface UpsertAttendanceRequest {
+  studentId: number;
+  courseId: number;
+  percentage: number;
+}
+
+export interface CourseStats {
+  courseCode: string;
+  courseTitle: string;
+  avgScore: number;
+  avgAttendance: number;
+  atRisk: number;
+  studentCount: number;
+}
+
+export interface AdminOverview {
+  totalStudents: number;
+  totalTeachers: number;
+  totalCourses: number;
+  pendingTeachers: number;
+  atRiskStudents: number;
+  courseStats: CourseStats[];
+}
+
+export interface UpdateUserRequest {
+  name?: string;
+  role?: string;
+  status?: string;
+}
+
+export interface CreateCourseRequest {
+  code: string;
+  title: string;
+  teacherId?: number | null;
+}
+
+export interface EnrollRequest {
+  studentId: number;
+  courseId: number;
+}
+
+export interface MessageItem {
+  id: number;
+  senderId: number;
+  senderName: string;
+  receiverId: number;
+  receiverName: string;
+  content: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface SendMessageRequest {
+  receiverId: number;
+  content: string;
+}
+
+export interface ContactItem {
+  id: number;
+  name: string;
+  role: string;
 }
