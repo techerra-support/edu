@@ -3,7 +3,7 @@ import { useGetContacts, useGetMessages, useSendMessage } from "@workspace/api-c
 import { getAuthHeaders, cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
-import { Send, User as UserIcon, Loader2 } from "lucide-react";
+import { Send, User as UserIcon, Loader2, MessageSquare } from "lucide-react";
 import { format } from "date-fns";
 
 export default function Messages() {
