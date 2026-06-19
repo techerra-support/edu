@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}Chat – EduAnalytics{% endblock %}
+{% block title %}Chat - EduAnalytics{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h1>💬 Chat Room</h1>
+  <div class="eyebrow">Messaging</div>
+  <h1>Stay in sync with your academic community.</h1>
+  <p>Use shared rooms to coordinate coursework, study groups, and announcements.</p>
 </div>
 
 <div class="chat-layout">
@@ -57,7 +59,7 @@ async function loadMessages() {
     lastCount = msgs.length;
     const box = document.getElementById('chat-messages');
     box.innerHTML = msgs.length === 0
-      ? '<div class="empty-chat">No messages yet. Say hello!</div>'
+      ? '<div class="empty-chat">No messages yet. Say hello.</div>'
       : msgs.map(m => `
         <div class="msg ${m.is_me ? 'msg-me' : 'msg-other'}">
           <span class="msg-sender">${m.is_me ? 'You' : escHtml(m.sender)}</span>

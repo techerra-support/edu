@@ -26,7 +26,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-transparent">
         <Loader2 className="w-8 h-8 text-primary animate-spin" />
       </div>
     );
@@ -53,7 +53,7 @@ function PublicRoute({ component: Component }: { component: React.ComponentType 
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-transparent">
         <Loader2 className="w-8 h-8 text-primary animate-spin" />
       </div>
     );

@@ -4,7 +4,7 @@ A full Python Flask web application for tracking student academic performance, r
 
 ## Tech Stack
 - **Backend**: Python 3 + Flask
-- **Database**: SQLite via Flask-SQLAlchemy
+- **Database**: PostgreSQL when `DATABASE_URL` is set, otherwise SQLite for local development
 - **Auth**: Flask-Login (session-based)
 - **Frontend**: Jinja2 HTML templates + plain CSS/JS (no React, no Node)
 
@@ -39,7 +39,16 @@ requirements.txt       # Python dependencies
 ## Default Admin Account
 - Email: `admin@edu.com`
 - Password: `didi5566`
-(Reset every time the server starts via `_seed_admin()` in `app/__init__.py`)
+(Seeded automatically if missing via `_seed_admin()` in `app/__init__.py`)
+
+## Database Setup
+- For shared access across devices, set `DATABASE_URL` to a hosted PostgreSQL connection string.
+- If `DATABASE_URL` is not set, the app falls back to `instance/education.db` for local use only.
+
+## Render Deployment
+- This repo includes a [`render.yaml`](/c:/Users/hp/Downloads/Education-Analytics(1)/Education-Analytics/render.yaml) Blueprint for deploying the app on Render.
+- The Blueprint creates a web service and a PostgreSQL database, then injects `DATABASE_URL` automatically.
+- Production starts with `gunicorn run:app --bind 0.0.0.0:$PORT`.
 
 ## Features
 - Login / Register / Logout

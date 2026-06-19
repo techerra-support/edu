@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useRegisterUser } from "@workspace/api-client-react";
-import { GraduationCap, Loader2, Mail, Lock, User, Shield } from "lucide-react";
+import {
+  ArrowRight,
+  GraduationCap,
+  Loader2,
+  Lock,
+  Mail,
+  Shield,
+  Sparkles,
+  User,
+  Users,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Signup() {
@@ -10,7 +20,7 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<"student" | "teacher" | "admin">("student");
   const [error, setError] = useState("");
-  
+
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const registerMutation = useRegisterUser();
@@ -21,7 +31,7 @@ export default function Signup() {
 
     try {
       await registerMutation.mutateAsync({
-        data: { name, email, password, role }
+        data: { name, email, password, role },
       });
       toast({ title: "Account created! Please log in." });
       setLocation("/login");
@@ -31,66 +41,72 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left side - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white">
-        <div className="w-full max-w-md">
-          <div className="lg:hidden flex items-center gap-2 text-primary font-display font-bold text-2xl mb-8">
-            <GraduationCap className="w-8 h-8" />
-            <span>EduMetrics</span>
+    <div className="min-h-screen lg:grid lg:grid-cols-[0.94fr_1.06fr]">
+      <div className="flex w-full items-center justify-center px-5 py-10 sm:px-8 lg:px-12">
+        <div className="surface-panel w-full max-w-xl rounded-[2rem] p-6 sm:p-8 lg:p-10">
+          <div className="mb-10 flex items-center gap-3 text-primary">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20">
+              <GraduationCap className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="font-display text-2xl font-bold text-slate-950">EduMetrics</span>
+              <p className="text-xs uppercase tracking-[0.26em] text-slate-500">Create account</p>
+            </div>
           </div>
 
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-slate-900 mb-2">Create an account</h2>
-            <p className="text-slate-500">Join EduMetrics to start analyzing data.</p>
+            <h2 className="mb-3 text-4xl font-bold text-slate-950">Create an account</h2>
+            <p className="max-w-md text-[15px] leading-7 text-slate-500">
+              Join the platform to monitor progress, collaborate across roles, and act on the signals that matter sooner.
+            </p>
           </div>
 
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 text-sm font-medium">
+            <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm font-medium text-rose-700">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Full Name</label>
+              <label className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-600">Full Name</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                  <User className="w-5 h-5" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                  <User className="h-5 w-5" />
                 </div>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 pl-11 text-slate-900 transition-all placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
                   placeholder="John Doe"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Email Address</label>
+              <label className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-600">Email Address</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                  <Mail className="w-5 h-5" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                  <Mail className="h-5 w-5" />
                 </div>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 pl-11 text-slate-900 transition-all placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
                   placeholder="name@university.edu"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Password</label>
+              <label className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-600">Password</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                  <Lock className="w-5 h-5" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                  <Lock className="h-5 w-5" />
                 </div>
                 <input
                   type="password"
@@ -98,22 +114,22 @@ export default function Signup() {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400"
-                  placeholder="••••••••"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 pl-11 text-slate-900 transition-all placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
+                  placeholder="Use at least 6 characters"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Role</label>
+              <label className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-600">Role</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                  <Shield className="w-5 h-5" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                  <Shield className="h-5 w-5" />
                 </div>
                 <select
                   value={role}
-                  onChange={(e) => setRole(e.target.value as any)}
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all appearance-none"
+                  onChange={(e) => setRole(e.target.value as "student" | "teacher" | "admin")}
+                  className="w-full appearance-none rounded-2xl border border-slate-200 bg-white px-4 py-3.5 pl-11 text-slate-900 transition-all focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
                 >
                   <option value="student">Student</option>
                   <option value="teacher">Teacher (Requires Approval)</option>
@@ -125,11 +141,23 @@ export default function Signup() {
             <button
               type="submit"
               disabled={registerMutation.isPending}
-              className="w-full py-3.5 px-4 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl shadow-lg shadow-primary/25 transition-all flex items-center justify-center disabled:opacity-70 mt-2"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-4 font-semibold text-white transition-all hover:bg-slate-800 disabled:opacity-70"
             >
-              {registerMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : "Create Account"}
+              {registerMutation.isPending ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <>
+                  <span>Create Account</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
           </form>
+
+          <div className="mt-8 flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+            <Sparkles className="h-4 w-4 text-primary" />
+            <span>Teachers can register now and wait for admin approval after signup.</span>
+          </div>
 
           <p className="mt-8 text-center text-sm text-slate-600">
             Already have an account?{" "}
@@ -140,22 +168,31 @@ export default function Signup() {
         </div>
       </div>
 
-      {/* Right side - Image */}
-      <div className="hidden lg:flex w-1/2 relative bg-slate-900 items-center justify-center overflow-hidden">
-        <img 
-          src={`${import.meta.env.BASE_URL}images/auth-bg.png`} 
-          alt="Abstract geometric background" 
-          className="absolute inset-0 w-full h-full object-cover opacity-80 mix-blend-overlay"
-        />
-        <div className="relative z-10 p-12 text-white max-w-lg">
-          <div className="flex items-center gap-3 mb-8 text-white/90">
-            <GraduationCap className="w-10 h-10" />
-            <span className="font-display font-bold text-3xl tracking-tight">EduMetrics</span>
-          </div>
-          <h1 className="text-5xl font-display font-bold mb-6 leading-tight">Identify Risk Early.</h1>
-          <p className="text-lg text-white/70 leading-relaxed">
-            Join the platform that turns raw educational data into predictive models to support student retention.
+      <div className="hero-glow soft-grid relative hidden overflow-hidden lg:flex lg:min-h-screen lg:flex-col lg:justify-between">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,255,255,0.16),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent_55%)]" />
+        <div className="relative z-10 p-12 xl:p-16">
+          <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.26em] text-white/80">
+            Multi-role collaboration
+          </span>
+          <h1 className="mt-6 max-w-xl font-display text-5xl font-bold leading-[1.02] text-white xl:text-6xl">
+            Build a shared view of student progress from day one.
+          </h1>
+          <p className="mt-6 max-w-lg text-lg leading-8 text-white/72">
+            Students, teachers, and admins all start from the same insight system, but each gets a cleaner workflow tailored to what they need to do.
           </p>
+        </div>
+
+        <div className="relative z-10 grid gap-4 p-12 pt-0 xl:grid-cols-2 xl:p-16 xl:pt-0">
+          <div className="rounded-[1.75rem] border border-white/10 bg-white/10 p-6 backdrop-blur-md">
+            <Users className="h-5 w-5 text-cyan-300" />
+            <p className="mt-4 text-sm font-semibold text-white">Clearer coordination</p>
+            <p className="mt-2 text-sm leading-6 text-white/68">Messaging and dashboards stay connected so interventions happen sooner.</p>
+          </div>
+          <div className="rounded-[1.75rem] border border-white/10 bg-white/10 p-6 backdrop-blur-md">
+            <Shield className="h-5 w-5 text-amber-300" />
+            <p className="mt-4 text-sm font-semibold text-white">Safer onboarding</p>
+            <p className="mt-2 text-sm leading-6 text-white/68">Approval workflows help schools keep teacher access controlled and auditable.</p>
+          </div>
         </div>
       </div>
     </div>

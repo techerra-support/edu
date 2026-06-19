@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -69,48 +69,48 @@
 }
 
 :root {
-  /* Academic Blue Theme */
-  --background: 210 40% 98%;
-  --foreground: 222 47% 11%;
+  /* Editorial academic theme */
+  --background: 40 33% 97%;
+  --foreground: 220 30% 16%;
   
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --card-border: 214 32% 91%;
+  --card-foreground: 220 30% 16%;
+  --card-border: 210 18% 88%;
   
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --popover-border: 214 32% 91%;
+  --popover-foreground: 220 30% 16%;
+  --popover-border: 210 18% 88%;
   
-  --primary: 217 91% 40%; /* Deep Academic Blue */
+  --primary: 204 89% 38%;
   --primary-foreground: 210 40% 98%;
   
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 200 38% 92%;
+  --secondary-foreground: 220 30% 16%;
   
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
+  --muted: 36 25% 93%;
+  --muted-foreground: 215 16% 42%;
   
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
+  --accent: 23 80% 92%;
+  --accent-foreground: 220 30% 16%;
   
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 210 40% 98%;
   
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 217 91% 40%;
+  --border: 210 18% 88%;
+  --input: 210 18% 88%;
+  --ring: 204 89% 38%;
   
-  --radius: 0.75rem;
+  --radius: 1rem;
 
   /* Chart Colors */
-  --chart-1: 217 91% 40%; /* Primary Blue */
-  --chart-2: 199 89% 48%; /* Light Blue */
-  --chart-3: 142 71% 45%; /* Green for Low Risk */
-  --chart-4: 43 100% 50%; /* Yellow for Med Risk */
-  --chart-5: 0 84% 60%;   /* Red for High Risk */
+  --chart-1: 204 89% 38%;
+  --chart-2: 191 78% 42%;
+  --chart-3: 153 58% 33%;
+  --chart-4: 36 92% 48%;
+  --chart-5: 0 84% 60%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-display: 'Outfit', sans-serif;
+  --app-font-sans: 'Manrope', sans-serif;
+  --app-font-display: 'Sora', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: Menlo, monospace;
 }
@@ -122,10 +122,39 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground selection:bg-primary/20 selection:text-primary;
+    background-image:
+      radial-gradient(circle at top left, rgba(14, 116, 144, 0.12), transparent 28%),
+      radial-gradient(circle at top right, rgba(249, 115, 22, 0.1), transparent 24%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.92));
+    min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight text-foreground;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  .surface-panel {
+    @apply border border-white/60 bg-white/80 shadow-[0_20px_60px_-28px_rgba(15,23,42,0.35)] backdrop-blur-xl;
+  }
+
+  .soft-grid {
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .hero-glow {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(14, 116, 144, 0.24), transparent 28%),
+      radial-gradient(circle at 80% 10%, rgba(249, 115, 22, 0.18), transparent 24%),
+      linear-gradient(135deg, #082f49 0%, #164e63 42%, #1e293b 100%);
   }
 }
 

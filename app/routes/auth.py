@@ -27,33 +27,7 @@ def register():
     if current_user.is_authenticated:
         return redirect(url_for('main.home'))
     if request.method == 'POST':
-        name = request.form.get('name', '').strip()
-        email = request.form.get('email', '').strip().lower()
-        password = request.form.get('password', '')
-        role = request.form.get('role', 'student')
-
-        if not name or not email or not password:
-            flash('All fields are required.', 'danger')
-            return render_template('register.html')
-
-        if role not in ('student', 'lecturer'):
-            role = 'student'
-
-        if User.query.filter_by(email=email).first():
-            flash('An account with that email already exists.', 'danger')
-            return render_template('register.html')
-
-        user = User(name=name, email=email, role=role)
-        user.set_password(password)
-        db.session.add(user)
-        db.session.flush()
-
-        if role == 'student':
-            profile = Student(user_id=user.id)
-            db.session.add(profile)
-
-        db.session.commit()
-        flash('Account created. Please log in.', 'success')
+        flash('Accounts are created by the administrator. Please contact your admin.', 'info')
         return redirect(url_for('auth.login'))
 
     return render_template('register.html')

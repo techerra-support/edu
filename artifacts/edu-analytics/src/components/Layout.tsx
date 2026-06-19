@@ -6,7 +6,10 @@ import {
   MessageSquare, 
   LogOut, 
   User,
-  GraduationCap
+  GraduationCap,
+  ChevronRight,
+  Bell,
+  Search
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -27,17 +30,29 @@ export function Layout({ children }: LayoutProps) {
   if (!user) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen flex bg-transparent">
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col hidden md:flex sticky top-0 h-screen">
-        <div className="h-16 flex items-center px-6 border-b border-slate-100">
-          <div className="flex items-center gap-2 text-primary font-display font-bold text-xl tracking-tight">
-            <GraduationCap className="w-6 h-6" />
-            <span>EduMetrics</span>
+      <aside className="hidden h-screen w-72 shrink-0 flex-col border-r border-slate-200/70 bg-[#f7f3ec]/80 px-5 py-6 backdrop-blur md:flex">
+        <div className="mb-8 flex items-center gap-3 px-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20">
+            <GraduationCap className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="font-display text-lg font-bold tracking-tight text-slate-950">EduMetrics</p>
+            <p className="text-xs font-medium uppercase tracking-[0.24em] text-slate-500">Insight Hub</p>
           </div>
         </div>
-        
-        <div className="flex-1 py-6 px-4 flex flex-col gap-2">
+
+        <div className="surface-panel hero-glow mb-6 overflow-hidden rounded-[1.75rem] border-none p-5 text-white">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-white/70">Workspace</p>
+          <h2 className="mt-3 font-display text-2xl font-bold leading-tight">Plan, monitor, and respond faster.</h2>
+          <p className="mt-3 text-sm leading-6 text-white/75">
+            A cleaner control center for attendance, outcomes, and messaging.
+          </p>
+        </div>
+
+        <div className="flex-1 space-y-2">
+          <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Navigation</p>
           {navItems.map((item) => {
             const isActive = location === item.href;
             return (
@@ -45,35 +60,40 @@ export function Layout({ children }: LayoutProps) {
                 key={item.name} 
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium",
+                  "group flex items-center gap-3 rounded-2xl px-4 py-3.5 transition-all duration-200 font-medium",
                   isActive 
-                    ? "bg-primary text-white shadow-md shadow-primary/20" 
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    ? "bg-slate-950 text-white shadow-lg shadow-slate-950/10" 
+                    : "text-slate-600 hover:bg-white/80 hover:text-slate-900"
                 )}
               >
-                <item.icon className="w-5 h-5" />
-                {item.name}
+                <item.icon className="h-5 w-5" />
+                <span className="flex-1">{item.name}</span>
+                <ChevronRight className={cn(
+                  "h-4 w-4 transition-transform",
+                  isActive ? "translate-x-0 text-white/70" : "translate-x-[-4px] opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                )} />
               </Link>
             );
           })}
         </div>
 
-        <div className="p-4 border-t border-slate-100">
-          <div className="flex items-center gap-3 px-4 py-3 mb-2 rounded-xl bg-slate-50 border border-slate-100">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-              <User className="w-4 h-4" />
+        <div className="surface-panel rounded-[1.5rem] p-3">
+          <div className="mb-3 flex items-center gap-3 rounded-2xl bg-slate-50/80 px-4 py-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <User className="h-4 w-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-900 truncate">{user.name}</p>
-              <p className="text-xs text-slate-500 capitalize">{user.role}</p>
+              <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-500">{user.role}</p>
             </div>
           </div>
           <button
             onClick={logout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium text-slate-600 hover:bg-destructive/10 hover:text-destructive"
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left font-medium text-slate-600 transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
           >
-            <LogOut className="w-5 h-5" />
-            Log Out
+            <LogOut className="h-5 w-5" />
+            <span className="flex-1">Log Out</span>
+            <ChevronRight className="h-4 w-4 opacity-60" />
           </button>
         </div>
       </aside>
@@ -81,23 +101,38 @@ export function Layout({ children }: LayoutProps) {
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0">
         {/* Mobile Header */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:hidden sticky top-0 z-10">
-          <div className="flex items-center gap-2 text-primary font-display font-bold text-lg">
-            <GraduationCap className="w-5 h-5" />
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/70 bg-[#f7f3ec]/90 px-4 backdrop-blur md:hidden">
+          <div className="flex items-center gap-2 font-display text-lg font-bold text-primary">
+            <GraduationCap className="h-5 w-5" />
             <span>EduMetrics</span>
           </div>
-          <button onClick={logout} className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg">
-            <LogOut className="w-5 h-5" />
+          <button onClick={logout} className="rounded-xl p-2 text-slate-600 hover:bg-white">
+            <LogOut className="h-5 w-5" />
           </button>
         </header>
 
-        <div className="flex-1 p-4 md:p-8 overflow-auto">
+        <div className="flex-1 overflow-auto p-4 md:p-8">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="max-w-6xl mx-auto"
+            className="mx-auto max-w-7xl"
           >
+            <div className="mb-6 hidden items-center justify-between gap-4 md:flex">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">Academic Analytics Platform</p>
+                <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950">Operational overview</h1>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="surface-panel hidden min-w-[240px] items-center gap-3 rounded-2xl px-4 py-3 lg:flex">
+                  <Search className="h-4 w-4 text-slate-400" />
+                  <span className="text-sm text-slate-400">Search students, courses, or alerts</span>
+                </div>
+                <button className="surface-panel flex h-12 w-12 items-center justify-center rounded-2xl text-slate-600 transition-colors hover:text-slate-950">
+                  <Bell className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
             {children}
           </motion.div>
         </div>
