@@ -29,7 +29,7 @@
       <div class="form-group">
         <label>Level</label>
         <select name="level">
-          {% for lvl in ['100','200','300','400','500'] %}
+          {% for lvl in ['100','200','300','400'] %}
           <option value="{{ lvl }}" {% if profile.level == lvl %}selected{% endif %}>{{ lvl }} Level</option>
           {% endfor %}
         </select>

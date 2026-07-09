@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Student Consent - EduAnalytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="eyebrow">Consent Check</div>
+  <h1>Approve advisor access to your student details.</h1>
+  {% if invalid %}
+  <p>This link is invalid or has expired. Please request a fresh consent email from your advisor.</p>
+  {% else %}
+  <p>{{ lecturer_name or 'Your advisor' }} wants permission to update {{ student_name or 'your' }} profile details.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  {% if invalid %}
+  <div class="alert alert-danger">
+    The consent link could not be verified.
+  </div>
+  <div class="btn-row">
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Go to Login</a>
+  </div>
+  {% elif approved %}
+  <div class="alert alert-success">
+    Your consent has been recorded. The assigned advisor can now update the student details.
+  </div>
+  <div class="btn-row">
+    <a href="{{ url_for('student.dashboard') if current_user.is_authenticated and current_user.role == 'student' else url_for('auth.login') }}" class="btn btn-primary">Back</a>
+  </div>
+  {% else %}
+  <div class="period-chip" style="margin-bottom: 1rem;">
+    <strong>Advisor:</strong> {{ lecturer_name or 'Advisor' }}
+    <span>|</span>
+    <strong>Student:</strong> {{ student_name or 'Student' }}
+  </div>
+  <p class="text-muted" style="margin-bottom: 1rem;">
+    Approving this request allows the assigned advisor to edit your profile information. You can review the request again in your dashboard after signing in.
+  </p>
+  <form method="POST">
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Approve Consent</button>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Sign In</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

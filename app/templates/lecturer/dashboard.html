@@ -1,109 +1,170 @@
 {% extends 'base.html' %}
 {% block title %}Lecturer Dashboard - EduAnalytics{% endblock %}
+{% block body_class %}workspace-page lecturer-workspace{% endblock %}
 {% block content %}
-<div class="page-header">
-  <div class="eyebrow">Lecturer Workspace</div>
-  <h1>Manage course performance with less friction.</h1>
-  <p>Welcome, <strong>{{ current_user.name }}</strong>. Review your courses, monitor student performance, and manage any level cohorts assigned to you as course advisor.</p>
-  <div class="period-chip">
-    <strong>Session:</strong> {{ active_period.session_name }}
-    <span>|</span>
-    <strong>Semester:</strong> {{ active_period.semester_name }}
-  </div>
-  <div class="hero-actions">
-    <a href="{{ url_for('lecturer.add_grade') }}" class="btn btn-primary">Add Grade</a>
-  </div>
-</div>
+<div class="workspace-shell">
+  <aside class="workspace-nav card compact-card">
+    <div class="workspace-nav-head">
+      <div class="eyebrow">Page Map</div>
+      <h2>Jump to a section</h2>
+      <p class="text-muted">Move between advisor tools and course reports.</p>
+    </div>
+    <nav class="workspace-nav-links">
+      <a href="#lecturer-overview">Overview</a>
+      <a href="#lecturer-advisors">Advisor Cohorts</a>
+      <a href="#lecturer-courses">Course Reports</a>
+    </nav>
+  </aside>
 
-{% if advised_students %}
-<div class="card">
-  <div class="card-header-row">
-    <h2>Course Advisor Cohorts</h2>
-  </div>
-  <div class="two-col">
-    {% for group in advised_students %}
-    <div class="card">
-      <div class="course-header">
-        <div>
-          <h2>{{ group.assignment.department }} - {{ group.assignment.level }} Level</h2>
-          <p class="text-muted">{{ group.total }} student(s) assigned to you as course advisor.</p>
+  <div class="workspace-main">
+    {% set pending_edit_requests = edit_requests|selectattr('student_approved', 'equalto', false)|list %}
+
+    <section id="lecturer-overview" class="workspace-section">
+      <div class="page-header section-card">
+        <div class="eyebrow">Lecturer Workspace</div>
+        <h1>Manage course performance with less friction.</h1>
+        <p>Welcome, <strong>{{ current_user.name }}</strong>. Review your courses, monitor student performance, and manage any level cohorts assigned to you as course advisor.</p>
+        <div class="period-chip">
+          <strong>Session:</strong> {{ active_period.session_name }}
+          <span>|</span>
+          <strong>Semester:</strong> {{ active_period.semester_name }}
+        </div>
+        <div class="hero-actions">
+          <a href="{{ url_for('lecturer.add_grade') }}" class="btn btn-primary">Add Grade</a>
         </div>
       </div>
-      {% if group.students %}
-      <div class="table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr><th>Name</th><th>Matric No</th><th>Phone</th></tr>
-          </thead>
-          <tbody>
-            {% for student in group.students %}
-            <tr>
-              <td>{{ student.user.name or '-' }}</td>
-              <td>{{ student.matric_no or 'Pending' }}</td>
-              <td>{{ student.phone or '-' }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+
+      {% if pending_edit_requests %}
+      <div class="alert alert-info">
+        <strong>{{ pending_edit_requests|length }} request(s) still need student consent.</strong>
+        You can keep tracking them below while waiting for approval.
       </div>
-      {% else %}
-      <p class="text-muted">No students currently match this advisor assignment.</p>
+      {% elif edit_requests %}
+      <div class="alert alert-success">
+        <strong>Student edit access is fully approved for {{ edit_requests|selectattr('student_approved', 'equalto', true)|list|length }} student(s).</strong>
+        You can open the edit form for those cohorts from the advisor section below.
+      </div>
       {% endif %}
-    </div>
-    {% endfor %}
+    </section>
+
+    <section id="lecturer-advisors" class="workspace-section">
+      {% if advised_students %}
+      <div class="card section-card">
+        <div class="card-header-row">
+          <h2>Course Advisor Cohorts</h2>
+        </div>
+        <div class="two-col section-grid">
+          {% for group in advised_students %}
+          <div class="card compact-card section-card">
+            <div class="course-header">
+              <div>
+                <h2>{{ group.assignment.department }} - {{ group.assignment.level }} Level</h2>
+                <p class="text-muted">{{ group.total }} student(s) assigned to you as course advisor.</p>
+              </div>
+            </div>
+            {% if group.students %}
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Name</th><th>Matric No</th><th>Phone</th><th>Access</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                  {% for student in group.students %}
+                  <tr>
+                    <td>{{ student.student.user.name or '-' }}</td>
+                    <td>{{ student.student.matric_no or 'Pending' }}</td>
+                    <td>{{ student.student.phone or '-' }}</td>
+                    <td>
+                      {% if student.edit_access and student.edit_access.student_approved %}
+                      <span class="badge badge-success">Approved</span>
+                      {% elif student.edit_access %}
+                      <span class="badge badge-warning">Pending</span>
+                      {% else %}
+                      <span class="badge badge-secondary">Not requested</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div class="inline-actions">
+                        {% if student.edit_access and student.edit_access.student_approved %}
+                        <a href="{{ url_for('lecturer.edit_student', student_id=student.student.id) }}" class="btn btn-outline btn-sm">Edit Details</a>
+                        {% elif not student.edit_access %}
+                        <form method="POST" action="{{ url_for('lecturer.request_student_edit_access', student_id=student.student.id) }}">
+                          <button type="submit" class="btn btn-primary btn-sm">Request Access</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">Waiting on approval</span>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No students currently match this advisor assignment.</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </section>
+
+    <section id="lecturer-courses" class="workspace-section">
+      {% if not course_stats %}
+      <div class="card empty-state section-card">
+        <div class="empty-icon">EA</div>
+        <h3>No courses assigned yet</h3>
+        <p>Ask an administrator to assign courses to your account.</p>
+      </div>
+      {% endif %}
+
+      {% for cs in course_stats %}
+      <div class="card section-card">
+        <div class="course-header">
+          <div>
+            <h2>{{ cs.course.course_code }} - {{ cs.course.title }}</h2>
+            <p class="text-muted">
+              {{ cs.course.department or 'General' }}
+              {% if cs.course.level %} | {{ cs.course.level }} Level{% endif %}
+              {% if cs.course.units %} | {{ cs.course.units }} Unit{% if cs.course.units != 1 %}s{% endif %}{% endif %}
+            </p>
+          </div>
+          <div class="course-kpis">
+            <div class="kpi"><span class="kpi-val">{{ cs.total }}</span><span class="kpi-label">Students</span></div>
+            <div class="kpi"><span class="kpi-val">{{ cs.avg_score }}%</span><span class="kpi-label">Avg Score</span></div>
+            <div class="kpi"><span class="kpi-val">{{ cs.avg_attendance }}%</span><span class="kpi-label">Avg Attendance</span></div>
+            <div class="kpi at-risk"><span class="kpi-val">{{ cs.at_risk|length }}</span><span class="kpi-label">At-Risk</span></div>
+          </div>
+        </div>
+
+        {% if cs.at_risk %}
+        <div class="alert alert-danger at-risk-banner">
+          <strong>{{ cs.at_risk|length }} student(s) are currently at high risk</strong> in this course.
+        </div>
+        {% endif %}
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr><th>Student</th><th>Score</th><th>Attendance</th><th>Risk</th></tr>
+            </thead>
+            <tbody>
+              {% for s in cs.students %}
+              <tr class="{% if s.risk_level == 'HIGH' %}row-danger{% elif s.risk_level == 'MEDIUM' %}row-warning{% endif %}">
+                <td>{{ s.name }}</td>
+                <td>{{ "%.1f"|format(s.score) }}%</td>
+                <td>{{ "%.1f"|format(s.attendance) }}%</td>
+                <td><span class="badge badge-{{ s.risk_level|lower }}">{{ s.risk_level }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
   </div>
 </div>
-{% endif %}
-
-{% if not course_stats %}
-<div class="card empty-state">
-  <div class="empty-icon">EA</div>
-  <h3>No courses assigned yet</h3>
-  <p>Ask an administrator to assign courses to your account.</p>
-</div>
-{% endif %}
-
-{% for cs in course_stats %}
-<div class="card">
-  <div class="course-header">
-    <div>
-      <h2>{{ cs.course.course_code }} - {{ cs.course.title }}</h2>
-      <p class="text-muted">
-        {{ cs.course.department or 'General' }}
-        {% if cs.course.level %} | {{ cs.course.level }} Level{% endif %}
-      </p>
-    </div>
-    <div class="course-kpis">
-      <div class="kpi"><span class="kpi-val">{{ cs.total }}</span><span class="kpi-label">Students</span></div>
-      <div class="kpi"><span class="kpi-val">{{ cs.avg_score }}%</span><span class="kpi-label">Avg Score</span></div>
-      <div class="kpi"><span class="kpi-val">{{ cs.avg_attendance }}%</span><span class="kpi-label">Avg Attendance</span></div>
-      <div class="kpi at-risk"><span class="kpi-val">{{ cs.at_risk|length }}</span><span class="kpi-label">At-Risk</span></div>
-    </div>
-  </div>
-
-  {% if cs.at_risk %}
-  <div class="alert alert-danger at-risk-banner">
-    <strong>{{ cs.at_risk|length }} student(s) are currently at high risk</strong> in this course.
-  </div>
-  {% endif %}
-
-  <div class="table-wrapper">
-    <table class="data-table">
-      <thead>
-        <tr><th>Student</th><th>Score</th><th>Attendance</th><th>Risk</th></tr>
-      </thead>
-      <tbody>
-        {% for s in cs.students %}
-        <tr class="{% if s.risk_level == 'HIGH' %}row-danger{% elif s.risk_level == 'MEDIUM' %}row-warning{% endif %}">
-          <td>{{ s.name }}</td>
-          <td>{{ "%.1f"|format(s.score) }}%</td>
-          <td>{{ "%.1f"|format(s.attendance) }}%</td>
-          <td><span class="badge badge-{{ s.risk_level|lower }}">{{ s.risk_level }}</span></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-{% endfor %}
 {% endblock %}

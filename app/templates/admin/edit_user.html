@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Edit User - EduAnalytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="eyebrow">Admin Workspace</div>
+  <h1>Edit {{ user.role }} details.</h1>
+  <p>Update name, email, department, and other profile details after account creation.</p>
+</div>
+
+<div class="card">
+  <div class="card-header-row">
+    <h2>{{ user.name or user.email }}</h2>
+    <span class="badge badge-{{ user.role }}">{{ user.role }}</span>
+  </div>
+
+  <form method="POST">
+    <div class="two-col">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" value="{{ user.name or '' }}" required>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" value="{{ user.email }}" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Gender</label>
+      <select name="gender" required>
+        <option value="">Select gender</option>
+        <option value="female" {% if user.gender == 'female' %}selected{% endif %}>Female</option>
+        <option value="male" {% if user.gender == 'male' %}selected{% endif %}>Male</option>
+        <option value="other" {% if user.gender == 'other' %}selected{% endif %}>Other</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>New Password</label>
+      <input type="password" name="password" placeholder="Leave blank to keep current password">
+    </div>
+
+    {% if user.role == 'student' %}
+    <div class="two-col">
+      <div class="form-group">
+        <label>Student Department</label>
+        <input type="text" name="student_department" list="department-options" value="{{ profile.department if profile else '' }}" required>
+      </div>
+        <div class="form-group">
+          <label>Level</label>
+          <select name="level" required>
+            <option value="">Select level</option>
+          {% for level in ['100', '200', '300', '400'] %}
+          <option value="{{ level }}" {% if profile and profile.level == level %}selected{% endif %}>{{ level }} Level</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" name="phone" value="{{ profile.phone if profile and profile.phone else '' }}">
+      </div>
+      <div class="form-group">
+        <label>Matric Number</label>
+        <input type="text" name="matric_no" value="{{ profile.matric_no if profile and profile.matric_no else '' }}" placeholder="Leave blank to auto-generate">
+      </div>
+    </div>
+    {% else %}
+    <div class="form-group">
+      <label>Lecturer Department</label>
+      <input type="text" name="lecturer_department" list="department-options" value="{{ user.department or '' }}" required>
+    </div>
+    {% endif %}
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline">Back to Users</a>
+    </div>
+  </form>
+</div>
+
+<datalist id="department-options">
+  {% for department in departments %}
+  <option value="{{ department }}"></option>
+  {% endfor %}
+</datalist>
+{% endblock %}

@@ -4,46 +4,124 @@
 <div class="page-header">
   <div class="eyebrow">Admin Workspace</div>
   <h1>Add New Course</h1>
-  <p>Create a course, attach it to a department and level, and assign the lecturer who will enter results for it.</p>
+  <p>Create a course, choose the departments that offer it, and set the units so the result weight is handled correctly.</p>
 </div>
 <div class="form-card">
   <form method="POST" action="{{ url_for('admin.add_course') }}">
-    <div class="form-group">
-      <label>Course Code <span class="required">*</span></label>
-      <input type="text" name="course_code" placeholder="e.g. CSC201" required>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Course Code <span class="required">*</span></label>
+        <input type="text" name="course_code" value="{{ course_code|default('') }}" placeholder="e.g. MAT211" required>
+      </div>
+      <div class="form-group">
+        <label>Course Units <span class="required">*</span></label>
+        <select name="units" required>
+          <option value="">Select units</option>
+          <option value="1" {% if units|default('3') == '1' %}selected{% endif %}>1 Unit</option>
+          <option value="2" {% if units|default('3') == '2' %}selected{% endif %}>2 Units</option>
+          <option value="3" {% if units|default('3') == '3' %}selected{% endif %}>3 Units</option>
+          <option value="4" {% if units|default('3') == '4' %}selected{% endif %}>4 Units</option>
+          <option value="5" {% if units|default('3') == '5' %}selected{% endif %}>5 Units</option>
+          <option value="6" {% if units|default('3') == '6' %}selected{% endif %}>6 Units</option>
+        </select>
+      </div>
     </div>
+
     <div class="form-group">
       <label>Course Title <span class="required">*</span></label>
-      <input type="text" name="title" placeholder="e.g. Introduction to Programming" required>
+      <input type="text" name="title" value="{{ title|default('') }}" placeholder="e.g. Linear Algebra" required>
     </div>
+
     <div class="form-group">
-      <label>Department</label>
-      <input type="text" name="department" placeholder="e.g. Computer Science">
+      <div class="form-group-row">
+        <label style="margin-bottom:0;">Departments <span class="required">*</span></label>
+        <label class="inline-check" style="margin-bottom:0;">
+          <input type="checkbox" name="shared_course" id="shared_course" {% if shared_course|default(false) %}checked{% endif %}>
+          Shared across all departments
+        </label>
+      </div>
+
+      {% if departments %}
+      <div class="department-picker" id="course_departments">
+        {% for department in departments %}
+        <label class="department-choice {% if department in (selected_departments|default([])) %}is-selected{% endif %}">
+          <input type="checkbox" name="departments" value="{{ department }}" {% if department in (selected_departments|default([])) %}checked{% endif %}>
+          <strong>{{ department }}</strong>
+          <small>Offer this course in {{ department }}.</small>
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <input type="text" name="department" value="{{ selected_departments[0] if selected_departments else '' }}" placeholder="e.g. Computer Science" required>
+      {% endif %}
+
+      <p class="text-muted small" style="margin-top:0.45rem;">This layout keeps shared courses like MAT211 visible and easy to assign to multiple departments at once.</p>
     </div>
+
     <div class="form-group">
-      <label>Level</label>
-      <select name="level">
+      <label>Level <span class="required">*</span></label>
+      <select name="level" required>
         <option value="">Select level</option>
-        <option value="100">100 Level</option>
-        <option value="200">200 Level</option>
-        <option value="300">300 Level</option>
-        <option value="400">400 Level</option>
-        <option value="500">500 Level</option>
+        <option value="100" {% if level|default('') == '100' %}selected{% endif %}>100 Level</option>
+        <option value="200" {% if level|default('') == '200' %}selected{% endif %}>200 Level</option>
+        <option value="300" {% if level|default('') == '300' %}selected{% endif %}>300 Level</option>
+        <option value="400" {% if level|default('') == '400' %}selected{% endif %}>400 Level</option>
       </select>
     </div>
+
     <div class="form-group">
       <label>Assign Lecturer</label>
       <select name="lecturer_id">
         <option value="">None</option>
         {% for l in lecturers %}
-        <option value="{{ l.id }}">{{ l.name }} ({{ l.email }})</option>
+        <option value="{{ l.id }}" {% if lecturer_id|default('')|string == l.id|string %}selected{% endif %}>{{ l.name }} ({{ l.email }})</option>
         {% endfor %}
       </select>
     </div>
+
     <div class="btn-row">
       <button type="submit" class="btn btn-primary">Add Course</button>
       <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Cancel</a>
     </div>
   </form>
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const sharedCourseToggle = document.getElementById('shared_course');
+  const departmentChoices = document.querySelectorAll('.department-choice input[type="checkbox"]');
+  const departmentCards = document.querySelectorAll('.department-choice');
+
+  function syncDepartmentCardState() {
+    departmentCards.forEach((card) => {
+      const input = card.querySelector('input[type="checkbox"]');
+      card.classList.toggle('is-selected', Boolean(input && input.checked));
+    });
+  }
+
+  function syncSharedCourseSelection() {
+    if (!sharedCourseToggle) return;
+    if (sharedCourseToggle.checked) {
+      departmentChoices.forEach((input) => {
+        input.checked = true;
+      });
+    }
+    syncDepartmentCardState();
+  }
+
+  departmentChoices.forEach((input) => {
+    input.addEventListener('change', () => {
+      syncDepartmentCardState();
+      if (sharedCourseToggle && !input.checked) {
+        sharedCourseToggle.checked = false;
+      }
+    });
+  });
+
+  if (sharedCourseToggle) {
+    sharedCourseToggle.addEventListener('change', syncSharedCourseSelection);
+  }
+
+  syncSharedCourseSelection();
+</script>
 {% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Edit Student Details - EduAnalytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="eyebrow">Lecturer Workspace</div>
+  <h1>Edit {{ student.user.name or 'student' }} details.</h1>
+  <p>This edit form is available only after the student approves your access request.</p>
+</div>
+
+<div class="card">
+  <div class="card-header-row">
+    <h2>{{ student.user.name or student.user.email }}</h2>
+    <span class="badge badge-success">Approved Access</span>
+  </div>
+
+  <div class="period-chip" style="margin-bottom: 1rem;">
+    <strong>Consent Status:</strong>
+    <span>Student {% if access.student_approved %}approved{% else %}pending{% endif %}</span>
+  </div>
+
+  <form method="POST">
+    <div class="two-col">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" value="{{ student.user.name or '' }}" required>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender" required>
+          <option value="">Select gender</option>
+          <option value="female" {% if student.user.gender == 'female' %}selected{% endif %}>Female</option>
+          <option value="male" {% if student.user.gender == 'male' %}selected{% endif %}>Male</option>
+          <option value="other" {% if student.user.gender == 'other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" name="department" value="{{ student.department or '' }}" required>
+      </div>
+      <div class="form-group">
+        <label>Level</label>
+        <select name="level" required>
+          <option value="">Select level</option>
+          {% for level in ['100', '200', '300', '400'] %}
+          <option value="{{ level }}" {% if student.level == level %}selected{% endif %}>{{ level }} Level</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" name="phone" value="{{ student.phone or '' }}">
+      </div>
+      <div class="form-group">
+        <label>Matric Number</label>
+        <input type="text" name="matric_no" value="{{ student.matric_no or '' }}">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="{{ url_for('lecturer.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -11,6 +11,8 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(256))
     role = db.Column(db.String(20), default='student')
+    gender = db.Column(db.String(20))
+    department = db.Column(db.String(100))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     student_profile = db.relationship('Student', backref='user', uselist=False)
@@ -69,14 +71,19 @@ class Student(db.Model):
 
 class Course(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    course_code = db.Column(db.String(20), unique=True, nullable=False)
+    course_code = db.Column(db.String(20), nullable=False, index=True)
     title = db.Column(db.String(150), nullable=False)
-    department = db.Column(db.String(100))
+    department = db.Column(db.String(100), nullable=False, default='General', index=True)
     level = db.Column(db.String(50))
+    units = db.Column(db.Integer, nullable=False, default=3)
     lecturer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
     lecturer = db.relationship('User', foreign_keys=[lecturer_id])
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     registrations = db.relationship('CourseRegistration', backref='course', lazy='dynamic', cascade='all, delete-orphan')
+
+    __table_args__ = (
+        db.UniqueConstraint('course_code', 'department', name='uq_course_code_department'),
+    )
 
 
 class AdvisorAssignment(db.Model):
@@ -86,6 +93,25 @@ class AdvisorAssignment(db.Model):
     level = db.Column(db.String(50), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     lecturer = db.relationship('User', foreign_keys=[lecturer_id])
+
+
+class StudentEditAccess(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('student.id'), nullable=False)
+    lecturer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    admin_approved = db.Column(db.Boolean, default=False)
+    student_approved = db.Column(db.Boolean, default=False)
+    admin_approved_at = db.Column(db.DateTime)
+    student_approved_at = db.Column(db.DateTime)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    student = db.relationship('Student', foreign_keys=[student_id])
+    lecturer = db.relationship('User', foreign_keys=[lecturer_id])
+
+    __table_args__ = (
+        db.UniqueConstraint('student_id', 'lecturer_id', name='uq_student_edit_access'),
+    )
 
 
 class CourseRegistration(db.Model):

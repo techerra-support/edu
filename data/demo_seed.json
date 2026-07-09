@@ -1,0 +1,305 @@
+{
+  "name_pools": {
+    "first_names": [
+      "Amina",
+      "Ada",
+      "Blessing",
+      "Chiamaka",
+      "Daniel",
+      "Emeka",
+      "Fatima",
+      "Grace",
+      "Hassan",
+      "Ibrahim",
+      "Joy",
+      "Kemi",
+      "Michael",
+      "Ngozi",
+      "Olamide",
+      "Peter",
+      "Ruth",
+      "Samuel",
+      "Temi",
+      "Umar",
+      "Victor",
+      "Winifred",
+      "Yemi",
+      "Zainab",
+      "Tobi",
+      "Ifeanyi",
+      "Nneka",
+      "Seyi",
+      "Esther",
+      "Bello"
+    ],
+    "last_names": [
+      "Abdullahi",
+      "Adebayo",
+      "Adeleke",
+      "Ahmed",
+      "Aliyu",
+      "Bala",
+      "Chukwu",
+      "Danladi",
+      "Eze",
+      "Garba",
+      "Hassan",
+      "Ibrahim",
+      "Jibril",
+      "Kalu",
+      "Lawal",
+      "Musa",
+      "Nwosu",
+      "Okafor",
+      "Okonkwo",
+      "Olanrewaju",
+      "Onyeka",
+      "Sani",
+      "Tanimu",
+      "Usman",
+      "Umeh",
+      "Yusuf",
+      "Afolabi",
+      "Akinyemi",
+      "Balogun",
+      "Ojo",
+      "Ogunleye",
+      "Bello",
+      "Akinola",
+      "Adebisi",
+      "Oni",
+      "Ogundipe",
+      "Akinsola",
+      "Edeh",
+      "Chibuzor",
+      "Nwachukwu"
+    ]
+  },
+  "departments": [
+    {
+      "name": "Computer Science",
+      "code": "CSC",
+      "courses": {
+        "100": [
+          "Introduction to Computing",
+          "Programming Fundamentals",
+          "Computer Mathematics",
+          "Digital Logic Design"
+        ],
+        "200": [
+          "Data Structures",
+          "Object Oriented Programming",
+          "Database Systems",
+          "Computer Architecture"
+        ],
+        "300": [
+          "Algorithms",
+          "Operating Systems",
+          "Computer Networks",
+          "Web Development"
+        ],
+        "400": [
+          "Software Engineering",
+          "Machine Learning",
+          "Mobile App Development",
+          "Information Security"
+        ],
+        "500": [
+          "Distributed Systems",
+          "Artificial Intelligence",
+          "Cloud Computing",
+          "Research Project"
+        ]
+      }
+    },
+    {
+      "name": "Cyber Security",
+      "code": "CYS",
+      "courses": {
+        "100": [
+          "Introduction to Cyber Security",
+          "Security Awareness",
+          "Network Basics",
+          "Computing Principles"
+        ],
+        "200": [
+          "Cryptography",
+          "Secure Programming",
+          "Linux Administration",
+          "Computing Ethics"
+        ],
+        "300": [
+          "Penetration Testing",
+          "Incident Response",
+          "Network Defense",
+          "Digital Forensics"
+        ],
+        "400": [
+          "Malware Analysis",
+          "Web Security",
+          "Security Operations",
+          "Cloud Security"
+        ],
+        "500": [
+          "Threat Intelligence",
+          "Security Governance",
+          "Red Team Operations",
+          "Capstone Project"
+        ]
+      }
+    },
+    {
+      "name": "Information Technology",
+      "code": "ICT",
+      "courses": {
+        "100": [
+          "Introduction to IT",
+          "Computer Applications",
+          "Business Computing",
+          "Spreadsheet Analysis"
+        ],
+        "200": [
+          "Systems Analysis",
+          "Information Systems",
+          "IT Infrastructure",
+          "Technical Writing"
+        ],
+        "300": [
+          "Cloud Services",
+          "Database Management",
+          "Networking Fundamentals",
+          "Project Management"
+        ],
+        "400": [
+          "Enterprise Systems",
+          "IT Support Operations",
+          "Data Analytics",
+          "ICT Policy"
+        ],
+        "500": [
+          "IT Strategy",
+          "Emerging Technologies",
+          "Service Management",
+          "Research Seminar"
+        ]
+      }
+    },
+    {
+      "name": "Software Engineering",
+      "code": "SWE",
+      "courses": {
+        "100": [
+          "Introduction to Software Engineering",
+          "Programming Concepts",
+          "Requirements Basics",
+          "Computing Fundamentals"
+        ],
+        "200": [
+          "Software Design",
+          "Web Technologies",
+          "Version Control",
+          "Human Computer Interaction"
+        ],
+        "300": [
+          "Agile Methods",
+          "Software Testing",
+          "Design Patterns",
+          "Mobile Development"
+        ],
+        "400": [
+          "DevOps Practices",
+          "Software Architecture",
+          "Quality Assurance",
+          "Product Management"
+        ],
+        "500": [
+          "Capstone Software Project",
+          "Advanced Architecture",
+          "Applied AI Engineering",
+          "Software Innovation"
+        ]
+      }
+    },
+    {
+      "name": "Data Science",
+      "code": "DSC",
+      "courses": {
+        "100": [
+          "Introduction to Data Science",
+          "Mathematics for Data Analysis",
+          "Programming for Data Science",
+          "Statistics Foundations"
+        ],
+        "200": [
+          "Data Wrangling",
+          "Probability Theory",
+          "Exploratory Analysis",
+          "Database Querying"
+        ],
+        "300": [
+          "Machine Learning Basics",
+          "Data Visualization",
+          "Predictive Modeling",
+          "Big Data Systems"
+        ],
+        "400": [
+          "Feature Engineering",
+          "Deep Learning",
+          "Data Engineering",
+          "Experiment Design"
+        ],
+        "500": [
+          "Applied Data Science Project",
+          "Advanced Machine Learning",
+          "AI Ethics",
+          "Research Seminar"
+        ]
+      }
+    }
+  ],
+  "course_units": {
+    "100": 2,
+    "200": 2,
+    "300": 3,
+    "400": 3,
+    "500": 4,
+    "default": 3
+  },
+  "shared_courses": [
+    {
+      "course_code": "GST101",
+      "title": "Communication Skills",
+      "level": "100",
+      "units": 2,
+      "departments": [
+        "Computer Science",
+        "Cyber Security",
+        "Information Technology",
+        "Software Engineering",
+        "Data Science"
+      ]
+    },
+    {
+      "course_code": "MAT211",
+      "title": "Linear Algebra",
+      "level": "200",
+      "units": 2,
+      "departments": [
+        "Computer Science",
+        "Cyber Security",
+        "Information Technology"
+      ]
+    },
+    {
+      "course_code": "STA201",
+      "title": "Probability and Statistics",
+      "level": "200",
+      "units": 2,
+      "departments": [
+        "Data Science",
+        "Software Engineering",
+        "Computer Science"
+      ]
+    }
+  ]
+}

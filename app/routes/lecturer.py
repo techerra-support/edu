@@ -2,8 +2,9 @@ from functools import wraps
 from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_required, current_user
 from app.database import db
-from app.models import Course, Grade, Attendance, Student, User, AdvisorAssignment, CourseRegistration, AcademicPeriod
+from app.models import Course, Grade, Attendance, Student, User, AdvisorAssignment, CourseRegistration, AcademicPeriod, StudentEditAccess
 from app.ml.features import compute_risk
+from app.utils.edit_access import build_edit_access_token, send_student_edit_access_email
 
 lecturer_bp = Blueprint('lecturer', __name__, url_prefix='/lecturer')
 
@@ -12,6 +13,27 @@ MAX_ATTENDANCE_SCORE = 10.0
 MAX_TEST_SCORE = 20.0
 MAX_EXAM_SCORE = 60.0
 MAX_TOTAL_SCORE = MAX_ASSIGNMENT_SCORE + MAX_ATTENDANCE_SCORE + MAX_TEST_SCORE + MAX_EXAM_SCORE
+ALLOWED_LEVELS = {'100', '200', '300', '400'}
+
+
+def _clean(value):
+    return (value or '').strip()
+
+
+def _same_department(left, right):
+    return _clean(left).casefold() == _clean(right).casefold()
+
+
+def _is_assigned_advisor(lecturer_id, student):
+    return AdvisorAssignment.query.filter(
+        AdvisorAssignment.lecturer_id == lecturer_id,
+        db.func.lower(AdvisorAssignment.department) == _clean(student.department).casefold(),
+        db.func.lower(AdvisorAssignment.level) == _clean(student.level).casefold(),
+    ).first() is not None
+
+
+def _get_edit_access(student_id, lecturer_id):
+    return StudentEditAccess.query.filter_by(student_id=student_id, lecturer_id=lecturer_id).first()
 
 
 def lecturer_required(f):
@@ -74,22 +96,115 @@ def dashboard():
     advised_students = []
     seen_student_ids = set()
     for assignment in advisor_assignments:
-      students = Student.query.join(User, Student.user_id == User.id).filter(
-          Student.department == assignment.department,
-          Student.level == assignment.level,
-      ).order_by(User.name.asc()).all()
-      rows = []
-      for student in students:
-          if student.id not in seen_student_ids:
-              seen_student_ids.add(student.id)
-          rows.append(student)
-      advised_students.append({
-          'assignment': assignment,
-          'students': rows,
-          'total': len(rows),
-      })
+        students = Student.query.join(User, Student.user_id == User.id).filter(
+            Student.department == assignment.department,
+            Student.level == assignment.level,
+        ).order_by(User.name.asc()).all()
+        rows = []
+        for student in students:
+            if student.id not in seen_student_ids:
+                seen_student_ids.add(student.id)
+            rows.append({
+                'student': student,
+                'edit_access': _get_edit_access(student.id, current_user.id),
+                'advisor_assigned': True,
+            })
+        advised_students.append({
+            'assignment': assignment,
+            'students': rows,
+            'total': len(rows),
+        })
 
-    return render_template('lecturer/dashboard.html', course_stats=course_stats, advised_students=advised_students)
+    edit_requests = StudentEditAccess.query.filter_by(lecturer_id=current_user.id).order_by(StudentEditAccess.created_at.desc()).all()
+    return render_template(
+        'lecturer/dashboard.html',
+        course_stats=course_stats,
+        advised_students=advised_students,
+        edit_requests=edit_requests,
+    )
+
+
+@lecturer_bp.route('/students/<int:student_id>/request-edit', methods=['POST'])
+@login_required
+@lecturer_required
+def request_student_edit_access(student_id):
+    student = Student.query.get_or_404(student_id)
+
+    if not _is_assigned_advisor(current_user.id, student):
+        flash('You can only request edit access for students assigned to you as advisor.', 'danger')
+        return redirect(url_for('lecturer.dashboard'))
+
+    access = _get_edit_access(student.id, current_user.id)
+    if not access:
+        access = StudentEditAccess(student_id=student.id, lecturer_id=current_user.id)
+        db.session.add(access)
+        db.session.commit()
+        flash('Edit access request sent to the student.', 'success')
+    elif access.student_approved:
+        flash('Edit access is already approved for this student.', 'info')
+        return redirect(url_for('lecturer.dashboard'))
+    else:
+        flash('An edit access request is already pending.', 'info')
+
+    consent_token = build_edit_access_token(access.id, access.student_id, access.lecturer_id)
+    consent_url = url_for('student.consent_edit_access', request_id=access.id, token=consent_token, _external=True)
+    email_sent = send_student_edit_access_email(
+        student_email=student.user.email,
+        student_name=student.user.name,
+        lecturer_name=current_user.name,
+        consent_url=consent_url,
+    )
+    if email_sent:
+        flash('A consent email has been sent to the student.', 'success')
+    else:
+        flash('Could not send the consent email. The student can still approve from their dashboard.', 'warning')
+
+    return redirect(url_for('lecturer.dashboard'))
+
+
+@lecturer_bp.route('/students/<int:student_id>/edit', methods=['GET', 'POST'])
+@login_required
+@lecturer_required
+def edit_student(student_id):
+    student = Student.query.get_or_404(student_id)
+
+    if not _is_assigned_advisor(current_user.id, student):
+        flash('You can only edit students assigned to you as advisor.', 'danger')
+        return redirect(url_for('lecturer.dashboard'))
+
+    access = _get_edit_access(student.id, current_user.id)
+    if not access or not access.student_approved:
+        flash('This student edit is waiting for student approval.', 'info')
+        return redirect(url_for('lecturer.dashboard'))
+
+    if request.method == 'POST':
+        name = _clean(request.form.get('name'))
+        gender = _clean(request.form.get('gender'))
+        department = _clean(request.form.get('department'))
+        level = _clean(request.form.get('level'))
+        phone = _clean(request.form.get('phone'))
+        matric_no = _clean(request.form.get('matric_no'))
+
+        if not name or not department or not level:
+            flash('Name, department, and level are required.', 'danger')
+            return render_template('lecturer/edit_student.html', student=student, access=access)
+        if level not in ALLOWED_LEVELS:
+            flash('Level must be between 100 and 400.', 'danger')
+            return render_template('lecturer/edit_student.html', student=student, access=access)
+
+        student.user.name = name
+        student.user.gender = gender or None
+        student.department = department
+        student.level = level
+        student.phone = phone
+        if matric_no:
+            student.matric_no = matric_no
+
+        db.session.commit()
+        flash('Student details updated by the assigned advisor.', 'success')
+        return redirect(url_for('lecturer.dashboard'))
+
+    return render_template('lecturer/edit_student.html', student=student, access=access)
 
 
 @lecturer_bp.route('/add-grade', methods=['GET', 'POST'])

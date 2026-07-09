@@ -3,13 +3,56 @@
 {% block content %}
 <div class="page-header">
   <div class="eyebrow">Admin Workspace</div>
-  <h1>Manage users and academic ownership.</h1>
-  <p>Create student and lecturer accounts, then assign course advisors by department and level.</p>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1>Keep user accounts light and easy to scan.</h1>
+      <p>Create accounts and use the separate department workspace when you need cohort details or advisor assignments.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('admin.manage_departments') }}" class="btn btn-primary">Open Departments</a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+      </div>
+    </div>
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <div class="hero-metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+          </svg>
+        </div>
+        <div class="label">Departments</div>
+        <div class="value">{{ departments|length }}</div>
+      </div>
+      <div class="hero-metric">
+        <div class="hero-metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 6.5h14v11H5z"/>
+            <path d="M8 4.5v4M16 4.5v4M8.5 17.5h7"/>
+          </svg>
+        </div>
+        <div class="label">Lecturers</div>
+        <div class="value">{{ lecturers|length }}</div>
+      </div>
+      <div class="hero-metric">
+        <div class="hero-metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3.5 21 19H3z"/>
+            <path d="M12 9v4.5M12 17h.01"/>
+          </svg>
+        </div>
+        <div class="label">Student Accounts</div>
+        <div class="value">{{ students|length }}</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="two-col">
-  <div class="form-card">
-    <h2>Create User</h2>
+  <div class="form-card compact-card">
+    <div class="card-header-row">
+      <h2>Create User</h2>
+      <span class="badge badge-admin">Quick Add</span>
+    </div>
     <form method="POST" action="{{ url_for('admin.create_user') }}">
       <div class="form-group">
         <label>Full Name</label>
@@ -30,151 +73,118 @@
           <option value="lecturer">Lecturer</option>
         </select>
       </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender" required>
+          <option value="">Select gender</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
       <div id="student-fields">
         <div class="form-group">
-          <label>Department</label>
-          <input type="text" name="department" placeholder="e.g. Computer Science">
+          <label>Student Department</label>
+          <input type="text" name="student_department" list="department-options" placeholder="e.g. Computer Science" required>
         </div>
         <div class="form-group">
           <label>Level</label>
-          <select name="level">
+          <select name="level" required>
             <option value="">Select level</option>
             <option value="100">100 Level</option>
             <option value="200">200 Level</option>
             <option value="300">300 Level</option>
             <option value="400">400 Level</option>
-            <option value="500">500 Level</option>
           </select>
         </div>
         <div class="form-group">
           <label>Phone Number</label>
-          <input type="text" name="phone" placeholder="e.g. 08012345678">
+          <input type="text" name="phone" placeholder="e.g. 08012345678" required>
         </div>
       </div>
-      <div class="btn-row">
-        <button type="submit" class="btn btn-primary">Create Account</button>
-      </div>
-    </form>
-  </div>
 
-  <div class="card">
-    <div class="card-header-row">
-      <h2>Existing Users</h2>
+      <div id="lecturer-fields" style="display:none;">
+        <div class="form-group">
+          <label>Lecturer Department</label>
+          <input type="text" name="lecturer_department" list="department-options" placeholder="e.g. Computer Science">
+        </div>
+      </div>
+
+      <input type="hidden" id="department-fallback" name="department" value="">
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Create Account</button>
     </div>
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-          {% for u in users %}
-          <tr>
-            <td>{{ loop.index }}</td>
-            <td>{{ u.name or '-' }}</td>
-            <td>{{ u.email }}</td>
-            <td><span class="badge badge-{{ u.role }}">{{ u.role }}</span></td>
-            <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
-            <td>
-              {% if u.id != current_user.id %}
-              <form method="POST" action="{{ url_for('admin.delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete user {{ u.email }}?');">
-                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-              </form>
-              {% else %}
-              <span class="text-muted">You</span>
-              {% endif %}
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+  </form>
+</div>
+</div>
+
+<div class="card compact-card">
+  <div class="card-header-row">
+    <h2>Need the department browser?</h2>
+  </div>
+  <p class="text-muted">Open the dedicated department workspace to browse cohorts, inspect level breakdowns, and manage course advisor assignments in collapsible panels.</p>
+  <div class="btn-row">
+    <a href="{{ url_for('admin.manage_departments') }}" class="btn btn-primary">Open Departments Workspace</a>
   </div>
 </div>
 
-<div class="two-col">
-  <div class="form-card">
-    <h2>Assign Course Advisor</h2>
-    <form method="POST" action="{{ url_for('admin.create_advisor_assignment') }}">
-      <div class="form-group">
-        <label>Lecturer</label>
-        <select name="lecturer_id" required>
-          <option value="">Select lecturer</option>
-          {% for lecturer in lecturers %}
-          <option value="{{ lecturer.id }}">{{ lecturer.name }} ({{ lecturer.email }})</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Department</label>
-        <input type="text" name="department" placeholder="e.g. Computer Science" required>
-      </div>
-      <div class="form-group">
-        <label>Level</label>
-        <select name="level" required>
-          <option value="">Select level</option>
-          <option value="100">100 Level</option>
-          <option value="200">200 Level</option>
-          <option value="300">300 Level</option>
-          <option value="400">400 Level</option>
-          <option value="500">500 Level</option>
-        </select>
-      </div>
-      <div class="btn-row">
-        <button type="submit" class="btn btn-primary">Assign Advisor</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="card">
-    <div class="card-header-row">
-      <h2>Current Advisor Assignments</h2>
-    </div>
-    {% if advisor_assignments %}
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr><th>Lecturer</th><th>Department</th><th>Level</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-          {% for assignment in advisor_assignments %}
-          <tr>
-            <td>{{ assignment.lecturer.name or assignment.lecturer.email }}</td>
-            <td>{{ assignment.department }}</td>
-            <td>{{ assignment.level }} Level</td>
-            <td>
-              <form method="POST" action="{{ url_for('admin.delete_advisor_assignment', assignment_id=assignment.id) }}" onsubmit="return confirm('Remove advisor assignment for {{ assignment.department }} {{ assignment.level }} Level?');">
-                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
-              </form>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <p class="text-muted">No advisor assignments yet.</p>
-    {% endif %}
-  </div>
-</div>
+<datalist id="department-options">
+  {% for department in departments %}
+  <option value="{{ department }}"></option>
+  {% endfor %}
+</datalist>
 {% endblock %}
 {% block scripts %}
 <script>
   const roleField = document.getElementById('role');
   const studentFields = document.getElementById('student-fields');
+  const lecturerFields = document.getElementById('lecturer-fields');
   const studentInputs = studentFields ? studentFields.querySelectorAll('input, select') : [];
+  const lecturerInputs = lecturerFields ? lecturerFields.querySelectorAll('input, select') : [];
+  const departmentFallback = document.getElementById('department-fallback');
+  const studentDepartment = document.querySelector('input[name="student_department"]');
+  const lecturerDepartment = document.querySelector('input[name="lecturer_department"]');
 
-  function syncStudentFields() {
+  function syncRoleFields() {
     const isStudent = roleField && roleField.value === 'student';
-    if (!studentFields) return;
-    studentFields.style.display = isStudent ? 'block' : 'none';
+    if (studentFields) {
+      studentFields.style.display = isStudent ? 'block' : 'none';
+    }
+    if (lecturerFields) {
+      lecturerFields.style.display = isStudent ? 'none' : 'block';
+    }
     studentInputs.forEach((input) => {
       input.required = isStudent;
     });
+    lecturerInputs.forEach((input) => {
+      input.required = !isStudent;
+    });
+  }
+
+  function syncDepartmentFallback() {
+    if (!departmentFallback) return;
+    if (roleField && roleField.value === 'lecturer') {
+      departmentFallback.value = lecturerDepartment ? lecturerDepartment.value.trim() : '';
+    } else {
+      departmentFallback.value = studentDepartment ? studentDepartment.value.trim() : '';
+    }
   }
 
   if (roleField) {
-    roleField.addEventListener('change', syncStudentFields);
-    syncStudentFields();
+    roleField.addEventListener('change', syncRoleFields);
+    syncRoleFields();
   }
+
+  if (studentDepartment) {
+    studentDepartment.addEventListener('input', syncDepartmentFallback);
+  }
+
+  if (lecturerDepartment) {
+    lecturerDepartment.addEventListener('input', syncDepartmentFallback);
+  }
+
+  syncDepartmentFallback();
 </script>
 {% endblock %}

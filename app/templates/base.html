@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 <div class="site-bg" aria-hidden="true">
   <div class="bg-orb bg-orb-one"></div>
   <div class="bg-orb bg-orb-two"></div>
@@ -23,6 +23,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.7 4.3 5 5-9.86 9.86-5.18 1.04 1.04-5.18z"/><path d="M13.46 5.54 18.46 10.54"/></svg>
   {% elif name == 'users' -%}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 11.25a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M7.5 12.75a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/><path d="M2.75 19.25a4.75 4.75 0 0 1 9.5 0v1h-9.5zm9.75 1v-1a5.84 5.84 0 0 1 2.1-4.5h1.9a4.75 4.75 0 0 1 4.75 4.75v.75z"/></svg>
+  {% elif name == 'department' -%}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20.5V5.75A2.75 2.75 0 0 1 7.25 3h9.5A2.75 2.75 0 0 1 19.5 5.75V20.5"/><path d="M3.5 20.5h17"/><path d="M7.5 7.5h3M7.5 11h3M13.5 7.5h3M13.5 11h3M10.5 20.5V16h3v4.5"/></svg>
   {% elif name == 'password' -%}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10V8a4.5 4.5 0 1 1 9 0v2"/><path d="M6 10.5h12A1.5 1.5 0 0 1 19.5 12v7.5A1.5 1.5 0 0 1 18 21H6A1.5 1.5 0 0 1 4.5 19.5V12A1.5 1.5 0 0 1 6 10.5"/><path d="M12 14.25v3"/></svg>
   {% elif name == 'profile' -%}
@@ -60,15 +62,16 @@
   <div class="nav-links" id="site-navigation">
     <div class="nav-primary">
       {% if current_user.role == 'admin' %}
-        <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.endpoint and request.endpoint == 'admin.dashboard' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('dashboard') }}</span><span>Dashboard</span></a>
+        <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.endpoint and request.endpoint == 'admin.dashboard' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('dashboard') }}</span><span>Dashboard</span>{% if nav_badges.edit_access_requests %}<span class="nav-count">{{ nav_badges.edit_access_requests }}</span>{% endif %}</a>
         <a href="{{ url_for('admin.add_course') }}" class="nav-link {% if request.endpoint and request.endpoint == 'admin.add_course' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('course') }}</span><span>Add Course</span></a>
-        <a href="{{ url_for('admin.manage_users') }}" class="nav-link {% if request.endpoint and request.endpoint == 'admin.manage_users' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('users') }}</span><span>Users</span></a>
+        <a href="{{ url_for('admin.manage_users') }}" class="nav-link {% if request.endpoint and request.endpoint == 'admin.manage_users' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('users') }}</span><span>Users</span>{% if nav_badges.edit_access_requests %}<span class="nav-count">{{ nav_badges.edit_access_requests }}</span>{% endif %}</a>
+        <a href="{{ url_for('admin.manage_departments') }}" class="nav-link {% if request.endpoint and request.endpoint == 'admin.manage_departments' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('department') }}</span><span>Departments</span></a>
         <a href="{{ url_for('admin.change_password') }}" class="nav-link {% if request.endpoint and request.endpoint == 'admin.change_password' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('password') }}</span><span>Change Password</span></a>
       {% elif current_user.role == 'lecturer' %}
-        <a href="{{ url_for('lecturer.dashboard') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('lecturer') %}active{% endif %}"><span class="nav-icon">{{ nav_icon('dashboard') }}</span><span>Dashboard</span></a>
+        <a href="{{ url_for('lecturer.dashboard') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('lecturer') %}active{% endif %}"><span class="nav-icon">{{ nav_icon('dashboard') }}</span><span>Dashboard</span>{% if nav_badges.edit_access_requests %}<span class="nav-count">{{ nav_badges.edit_access_requests }}</span>{% endif %}</a>
         <a href="{{ url_for('lecturer.add_grade') }}" class="nav-link {% if request.endpoint and request.endpoint == 'lecturer.add_grade' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('grade') }}</span><span>Add Grade</span></a>
       {% else %}
-        <a href="{{ url_for('student.dashboard') }}" class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('dashboard') }}</span><span>Dashboard</span></a>
+        <a href="{{ url_for('student.dashboard') }}" class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('dashboard') }}</span><span>Dashboard</span>{% if nav_badges.edit_access_requests %}<span class="nav-count">{{ nav_badges.edit_access_requests }}</span>{% endif %}</a>
         <a href="{{ url_for('student.profile') }}" class="nav-link {% if request.endpoint == 'student.profile' %}active{% endif %}"><span class="nav-icon">{{ nav_icon('profile') }}</span><span>My Profile</span></a>
       {% endif %}
       <a href="{{ url_for('chat.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('chat') %}active{% endif %}"><span class="nav-icon">{{ nav_icon('chat') }}</span><span>Chat</span></a>
@@ -176,7 +179,7 @@
 </script>
 {% endif %}
 <script>
-  const revealItems = document.querySelectorAll('.page-header, .hero-header, .card, .stat-card, .auth-card, .auth-panel, .chat-rooms, .chat-main, .reveal-on-scroll');
+  const revealItems = document.querySelectorAll('.page-header, .hero-header, .workspace-section, .card, .stat-card, .auth-card, .auth-panel, .chat-rooms, .chat-main, .reveal-on-scroll');
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
@@ -195,6 +198,19 @@
   } else {
     revealItems.forEach((item) => item.classList.add('is-visible'));
   }
+</script>
+<script>
+  document.querySelectorAll('[data-auto-dismiss]').forEach((alertBox) => {
+    const delay = Number(alertBox.dataset.autoDismiss || 5000);
+    if (!Number.isFinite(delay) || delay <= 0) return;
+
+    window.setTimeout(() => {
+      alertBox.classList.add('is-dismissing');
+      window.setTimeout(() => {
+        alertBox.remove();
+      }, 320);
+    }, delay);
+  });
 </script>
 {% block scripts %}{% endblock %}
 </body>

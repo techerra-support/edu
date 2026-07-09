@@ -20,7 +20,7 @@
       <select name="course_id" required>
         <option value="">— Select Course —</option>
         {% for c in courses %}
-        <option value="{{ c.id }}">{{ c.course_code }} – {{ c.title }}</option>
+        <option value="{{ c.id }}">{{ c.course_code }} – {{ c.title }}{% if c.department or c.level or c.units %} ({{ c.department or 'General' }}{% if c.level %}, {{ c.level }} Level{% endif %}{% if c.units %}, {{ c.units }} Unit{% if c.units != 1 %}s{% endif %}{% endif %}){% endif %}</option>
         {% endfor %}
       </select>
     </div>

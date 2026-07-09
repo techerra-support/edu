@@ -1,0 +1,686 @@
+{% extends 'base.html' %}
+{% block title %}Departments & Advisors - EduAnalytics{% endblock %}
+{% block content %}
+<div class="departments-view">
+<div class="page-header">
+  <div class="eyebrow">Admin Workspace</div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1>Browse departments without crowding the main users page.</h1>
+      <p>Keep department lists, student and lecturer level breakdowns, and advisor assignments together in a dedicated workspace with collapsible sections.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline">Back to Users</a>
+        <a href="#advisor-assignments" class="btn btn-primary">Go to Advisors</a>
+      </div>
+      {% if selected_department %}
+      <div class="period-chip">
+        <strong>{{ selected_department|replace('#','') }}</strong>
+        <span>|</span>
+        <span>{% if selected_role %}{{ selected_role|capitalize }}{% else %}Select a role to view users{% endif %}</span>
+        {% if selected_level %}
+        <span>|</span>
+        <span>{{ selected_level }} Level</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <div class="hero-metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4.5 20.5V5.75A2.75 2.75 0 0 1 7.25 3h9.5A2.75 2.75 0 0 1 19.5 5.75V20.5"/>
+            <path d="M3.5 20.5h17"/>
+          </svg>
+        </div>
+        <div class="label">Departments</div>
+        <div class="value">{{ department_sections|length }}</div>
+      </div>
+      <div class="hero-metric">
+        <div class="hero-metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+          </svg>
+        </div>
+        <div class="label">Students</div>
+        <div class="value">{{ users|selectattr('role', 'equalto', 'student')|list|length }}</div>
+      </div>
+      <div class="hero-metric">
+        <div class="hero-metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 6.5h14v11H5z"/>
+            <path d="M8 4.5v4M16 4.5v4M8.5 17.5h7"/>
+          </svg>
+        </div>
+        <div class="label">Lecturers</div>
+        <div class="value">{{ lecturers|length }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<details class="card compact-card collapsible-card" open>
+  <summary class="collapsible-summary">
+    <span>Department Browser</span>
+    <span class="badge badge-admin">{{ department_sections|length }}</span>
+  </summary>
+  <div class="collapsible-body">
+    <div class="department-browser">
+      <aside class="department-sidebar card compact-card">
+        <div class="card-header-row" style="align-items: center; gap: .6rem;">
+          <h2>Departments</h2>
+          <span class="badge badge-admin">{{ department_sections|length }}</span>
+        </div>
+        <div class="department-search" style="margin-top: .6rem;">
+          <input type="search" id="deptSearch" placeholder="Search departments or counts" aria-label="Search departments">
+        </div>
+        {% if department_sections %}
+        <div class="department-list">
+          {% for section in department_sections %}
+          <div class="department-item {% if selected_department == section.name %}active{% endif %}" data-search="{{ (section.name ~ ' ' ~ section.students ~ ' ' ~ section.lecturers)|lower }}">
+            <a href="{{ url_for('admin.manage_departments', department=section.name) }}" class="department-link">
+              <div class="department-main-copy">
+                <strong>{{ section.name|replace('#','') }}</strong>
+                <span class="text-muted small">{{ section.students }} students · {{ section.lecturers }} lecturers</span>
+              </div>
+            </a>
+            <div class="department-actions">
+              <a href="{{ url_for('admin.manage_departments', department=section.name) }}" class="btn btn-outline btn-sm">View</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No departments are available yet.</p>
+        {% endif %}
+      </aside>
+
+      <section id="department-main" class="department-main">
+        <div class="card compact-card">
+          <div class="card-header-row">
+            <h2>Selected Department</h2>
+            {% if selected_department %}
+            <span class="badge badge-admin">Active</span>
+            {% endif %}
+          </div>
+
+          {% if selected_department %}
+          <div class="period-chip">
+            <strong>{{ selected_department|replace('#','') }}</strong>
+            <span>|</span>
+            <span>Select a role below to load users</span>
+          </div>
+
+          <div class="hero-actions">
+            <a href="{{ url_for('admin.manage_departments', department=selected_department, role='lecturer') }}" class="btn {% if selected_role == 'lecturer' %}btn-primary{% else %}btn-outline{% endif %}">
+              Lecturers
+            </a>
+            <a href="{{ url_for('admin.manage_departments', department=selected_department, role='student') }}" class="btn {% if selected_role == 'student' %}btn-primary{% else %}btn-outline{% endif %}">
+              Students
+            </a>
+          </div>
+
+          <div class="stats-grid" style="margin-top: 1rem;">
+            <div class="stat-card">
+              <div class="stat-label">Department Students</div>
+              <div class="stat-value">{{ department_student_count }}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Department Lecturers</div>
+              <div class="stat-value">{{ department_lecturer_count }}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">
+                {% if selected_level %}
+                {{ selected_level }} Level Students
+                {% else %}
+                Selected Level Students
+                {% endif %}
+              </div>
+              <div class="stat-value">{{ level_student_count }}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">
+                {% if selected_level %}
+                {{ selected_level }} Level Lecturers
+                {% else %}
+                Selected Level Lecturers
+                {% endif %}
+              </div>
+              <div class="stat-value">{{ level_lecturer_count }}</div>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-muted">Choose a department from the list to load its breakdown.</p>
+          {% endif %}
+        </div>
+
+        {% if selected_department %}
+        <div class="card compact-card">
+          <div class="card-header-row">
+            <h2>Department Roster</h2>
+            <span class="badge badge-admin">{{ selected_department_students|length + selected_department_lecturers|length }} people</span>
+          </div>
+          <div class="two-col">
+            <div class="card compact-card" style="margin-bottom: 0;">
+              <div class="card-header-row">
+                <h2>Students</h2>
+                <span class="badge badge-admin">{{ selected_department_students|length }}</span>
+              </div>
+              {% if selected_department_students %}
+              <div class="table-wrapper compact-table-wrapper department-results-scroll">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Matric No</th>
+                      <th>Level</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for user in selected_department_students[:12] %}
+                    <tr data-search="{{ (user.name ~ ' ' ~ user.email ~ ' ' ~ (user.department or '') ~ ' ' ~ (user.level or '') ~ ' ' ~ (user.matric_no or ''))|lower }}">
+                      <td>{{ user.name or '-' }}</td>
+                      <td>{{ user.matric_no or '-' }}</td>
+                      <td>{{ user.level }} Level</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% if selected_department_students|length > 12 %}
+              <p class="text-muted small" style="margin-top: 0.65rem;">Showing 12 of {{ selected_department_students|length }} students.</p>
+              {% endif %}
+              {% else %}
+              <p class="text-muted">No students are listed in this department yet.</p>
+              {% endif %}
+            </div>
+
+            <div class="card compact-card" style="margin-bottom: 0;">
+              <div class="card-header-row">
+                <h2>Lecturers</h2>
+                <span class="badge badge-admin">{{ selected_department_lecturers|length }}</span>
+              </div>
+              {% if selected_department_lecturers %}
+              <div class="table-wrapper compact-table-wrapper department-results-scroll">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Level(s)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for user in selected_department_lecturers[:12] %}
+                    <tr data-search="{{ (user.name ~ ' ' ~ user.email ~ ' ' ~ (user.department or '') ~ ' ' ~ (user.level or ''))|lower }}">
+                      <td>{{ user.name or '-' }}</td>
+                      <td>{{ user.email }}</td>
+                      <td>{{ user.level }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% if selected_department_lecturers|length > 12 %}
+              <p class="text-muted small" style="margin-top: 0.65rem;">Showing 12 of {{ selected_department_lecturers|length }} lecturers.</p>
+              {% endif %}
+              {% else %}
+              <p class="text-muted">No lecturers are listed in this department yet.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="card-header-row">
+            <h2>Performance Analytics</h2>
+            <span class="badge badge-admin">Live Cohort Data</span>
+          </div>
+          <div class="two-col">
+            <div class="card compact-card" style="margin-bottom: 0;">
+              <div class="card-header-row">
+                <h2>{{ selected_department|replace('#','') }} Overview</h2>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Top Students</div>
+                  <div class="stat-value">{{ selected_department_analytics.top_count }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Average Students</div>
+                  <div class="stat-value">{{ selected_department_analytics.average_count }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Medium Students</div>
+                  <div class="stat-value">{{ selected_department_analytics.medium_count }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Risk Students</div>
+                  <div class="stat-value">{{ selected_department_analytics.risk_count }}</div>
+                </div>
+                <div class="stat-card risk-high">
+                  <div class="stat-label">At-Risk Students</div>
+                  <div class="stat-value">{{ selected_department_analytics.at_risk_count }}</div>
+                </div>
+              </div>
+              <p class="text-muted small" style="margin-top: 0.4rem;">
+                {{ selected_department_analytics.total_students }} graded student(s) | Avg score {{ selected_department_analytics.avg_score }}% | Avg attendance {{ selected_department_analytics.avg_attendance }}%
+              </p>
+              <div class="filter-panel compact-filter-panel">
+                <div class="form-group">
+                  <label>Top students</label>
+                  {% if selected_department_analytics.top_students %}
+                  <ul class="rec-list">
+                    {% for student in selected_department_analytics.top_students %}
+                    <li>{{ student.name }} - {{ student.average_score }}%</li>
+                    {% endfor %}
+                  </ul>
+                  {% else %}
+                  <p class="text-muted">No graded students in this department yet.</p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            {% if selected_level %}
+            <div class="card compact-card" style="margin-bottom: 0;">
+              <div class="card-header-row">
+                <h2>{{ selected_level }} Level Overview</h2>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Top Students</div>
+                  <div class="stat-value">{{ selected_level_analytics.top_count }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Average Students</div>
+                  <div class="stat-value">{{ selected_level_analytics.average_count }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Medium Students</div>
+                  <div class="stat-value">{{ selected_level_analytics.medium_count }}</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Risk Students</div>
+                  <div class="stat-value">{{ selected_level_analytics.risk_count }}</div>
+                </div>
+                <div class="stat-card risk-high">
+                  <div class="stat-label">At-Risk Students</div>
+                  <div class="stat-value">{{ selected_level_analytics.at_risk_count }}</div>
+                </div>
+              </div>
+              <p class="text-muted small" style="margin-top: 0.4rem;">
+                {{ selected_level_analytics.total_students }} graded student(s) | Avg score {{ selected_level_analytics.avg_score }}% | Avg attendance {{ selected_level_analytics.avg_attendance }}%
+              </p>
+              <div class="filter-panel compact-filter-panel">
+                <div class="form-group">
+                  <label>Top students</label>
+                  {% if selected_level_analytics.top_students %}
+                  <ul class="rec-list">
+                    {% for student in selected_level_analytics.top_students %}
+                    <li>{{ student.name }} - {{ student.average_score }}%</li>
+                    {% endfor %}
+                  </ul>
+                  {% else %}
+                  <p class="text-muted">No graded students in this level yet.</p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if selected_department %}
+        <div class="card compact-card">
+          <div class="card-header-row compact-header-row">
+            <h2>
+              {% if selected_role == 'student' %}
+              Student Levels
+              {% elif selected_role == 'lecturer' %}
+              Lecturer Filters
+              {% else %}
+              Cohort Filters
+              {% endif %}
+            </h2>
+            <span class="badge badge-admin">
+              {% if selected_role %}{{ filtered_users|length }} result(s){% else %}Browse both lists{% endif %}
+            </span>
+          </div>
+
+          <div class="filter-panel compact-filter-panel">
+            <div class="form-group">
+              <label>Live search</label>
+              <input
+                type="search"
+                id="userSearch"
+                placeholder="Type a name, email, matric number, or course level"
+              value="{{ search_query }}"
+              >
+            </div>
+
+            <div class="level-chip-row">
+              <a href="{{ url_for('admin.manage_departments', department=selected_department) }}" class="btn {% if not selected_role %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All Cohorts</a>
+              <a href="{{ url_for('admin.manage_departments', department=selected_department, role='student') }}" class="btn {% if selected_role == 'student' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Students</a>
+              <a href="{{ url_for('admin.manage_departments', department=selected_department, role='lecturer') }}" class="btn {% if selected_role == 'lecturer' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Lecturers</a>
+            </div>
+
+            {% if selected_role == 'student' %}
+            <div class="level-chip-row">
+              <a href="{{ url_for('admin.manage_departments', department=selected_department, role='student') }}" class="btn {% if not selected_level %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All Levels</a>
+              {% for level in ['100','200','300','400'] %}
+              <a href="{{ url_for('admin.manage_departments', department=selected_department, role='student', level=level) }}" class="btn {% if selected_level == level %}btn-primary{% else %}btn-outline{% endif %} btn-sm">{{ level }} Level</a>
+              {% endfor %}
+            </div>
+            {% elif selected_role == 'lecturer' %}
+            <div class="level-chip-row">
+              <a href="{{ url_for('admin.manage_departments', department=selected_department, role='lecturer') }}" class="btn {% if not selected_level %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All Levels</a>
+              {% for level in ['100','200','300','400'] %}
+              <a href="{{ url_for('admin.manage_departments', department=selected_department, role='lecturer', level=level) }}" class="btn {% if selected_level == level %}btn-primary{% else %}btn-outline{% endif %} btn-sm">{{ level }} Level</a>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+
+          {% if selected_role and filtered_users %}
+          <div class="table-wrapper compact-table-wrapper department-results-scroll">
+            <table class="data-table compact-table" id="usersTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                    <th>Email</th>
+                  <th>Gender</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Level</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for user in filtered_users %}
+                <tr data-search="{{ (user.name ~ ' ' ~ user.email ~ ' ' ~ (user.gender or '') ~ ' ' ~ (user.department or '') ~ ' ' ~ (user.level or '') ~ ' ' ~ (user.matric_no or ''))|lower }}">
+                  <td>{{ loop.index }}</td>
+                  <td>{{ user.name or '-' }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>
+                    {% if user.gender %}
+                    {{ user.gender|capitalize }}
+                    {% else %}
+                    -
+                    {% endif %}
+                  </td>
+                  <td><span class="badge badge-{{ user.role }}">{{ user.role }}</span></td>
+                  <td>{{ user.department or '-' }}</td>
+                  <td>
+                    {% if selected_role == 'lecturer' and selected_level %}
+                    {{ selected_level }} Level
+                    {% else %}
+                      {% if user.role == 'student' %}
+                        {{ user.level }} Level
+                        {% if user.matric_no %}
+                          <div class="text-muted small">{{ user.matric_no }}</div>
+                        {% endif %}
+                      {% else %}
+                        {% if user.level and user.level != '-' %}
+                          {{ user.level }} Level
+                        {% else %}
+                          -
+                        {% endif %}
+                      {% endif %}
+                    {% endif %}
+                  </td>
+                  <td>{{ user.created_at.strftime('%d %b %Y') if user.created_at else '-' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-muted small" style="margin-top: 0.75rem;">
+            Showing users in {{ selected_department|replace('#','') }}{% if selected_level %}, {{ selected_level }} Level{% endif %}. Total in view: {{ filtered_users|length }}.
+          </p>
+          {% elif not selected_role %}
+          <div class="two-col">
+            <div class="card compact-card" style="margin-bottom: 0;">
+              <div class="card-header-row">
+                <h2>Students in {{ selected_department|replace('#','') }}</h2>
+                <span class="badge badge-admin">{{ selected_department_students|length }}</span>
+              </div>
+              {% if selected_department_students %}
+              <div class="table-wrapper compact-table-wrapper department-results-scroll">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Matric No</th>
+                      <th>Level</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for user in selected_department_students[:10] %}
+                    <tr>
+                      <td>{{ user.name or '-' }}</td>
+                      <td>{{ user.email or '-' }}</td>
+                      <td>{{ user.matric_no or '-' }}</td>
+                      <td>{{ user.level }} Level</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% else %}
+              <p class="text-muted">No students available.</p>
+              {% endif %}
+            </div>
+
+            <div class="card compact-card" style="margin-bottom: 0;">
+              <div class="card-header-row">
+                <h2>Lecturers in {{ selected_department|replace('#','') }}</h2>
+                <span class="badge badge-admin">{{ selected_department_lecturers|length }}</span>
+              </div>
+              {% if selected_department_lecturers %}
+              <div class="table-wrapper compact-table-wrapper department-results-scroll">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Level(s)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for user in selected_department_lecturers[:10] %}
+                    <tr>
+                      <td>{{ user.name or '-' }}</td>
+                      <td>{{ user.email }}</td>
+                      <td>{{ user.level }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% else %}
+              <p class="text-muted">No lecturers available.</p>
+              {% endif %}
+            </div>
+          </div>
+          {% else %}
+          <p class="text-muted">No users match the selected department and filters.</p>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="card compact-card">
+          <p class="text-muted">Select a department and role to view users for that cohort.</p>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</details>
+
+<details class="card compact-card collapsible-card" id="advisor-assignments">
+  <summary class="collapsible-summary">
+    <span>Advisor Assignments</span>
+    <span class="badge badge-admin">{{ advisor_assignments|length }}</span>
+  </summary>
+  <div class="collapsible-body">
+    <div class="two-col">
+      <div class="card compact-card">
+        <div class="card-header-row">
+          <h2>Current Advisor Assignments</h2>
+          <span class="badge badge-admin">{{ advisor_assignments|length }}</span>
+        </div>
+        {% if advisor_assignments %}
+        <div class="assignment-list">
+          {% for assignment in advisor_assignments %}
+          <div class="assignment-item">
+            <div class="assignment-copy">
+              <strong>{{ assignment.lecturer.name or assignment.lecturer.email }}</strong>
+              <span>{{ assignment.department }} - {{ assignment.level }} Level</span>
+            </div>
+            <div class="assignment-action">
+              <form
+                method="POST"
+                action="{{ url_for('admin.delete_advisor_assignment', assignment_id=assignment.id) }}"
+                onsubmit="return confirm('Remove advisor assignment for {{ assignment.department }} {{ assignment.level }} Level?');"
+              >
+                <input type="hidden" name="redirect_to" value="{{ url_for('admin.manage_departments', department=selected_department, role=selected_role, level=selected_level) }}">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No advisor assignments yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="card compact-card">
+        <div class="card-header-row">
+          <h2>Assign Course Advisor</h2>
+        </div>
+        <form method="POST" action="{{ url_for('admin.create_advisor_assignment') }}">
+          <input type="hidden" name="redirect_to" value="{{ url_for('admin.manage_departments', department=selected_department, role=selected_role, level=selected_level) }}">
+          <div class="two-col">
+            <div class="form-group">
+              <label>Lecturer</label>
+              <select name="lecturer_id" required>
+                <option value="">Select lecturer</option>
+                {% for lecturer in lecturers %}
+                <option value="{{ lecturer.id }}">{{ lecturer.name }} ({{ lecturer.email }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Department</label>
+              <input type="text" name="department" list="department-options" placeholder="e.g. Computer Science" required value="{{ selected_department }}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Level</label>
+            <select name="level" required>
+              <option value="">Select level</option>
+              <option value="100" {% if selected_level == '100' %}selected{% endif %}>100 Level</option>
+              <option value="200" {% if selected_level == '200' %}selected{% endif %}>200 Level</option>
+              <option value="300" {% if selected_level == '300' %}selected{% endif %}>300 Level</option>
+              <option value="400" {% if selected_level == '400' %}selected{% endif %}>400 Level</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Assign Advisor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</details>
+
+<datalist id="department-options">
+  {% for section in department_sections %}
+  <option value="{{ section.name }}"></option>
+  {% endfor %}
+</datalist>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const userSearch = document.getElementById('userSearch');
+  const usersTable = document.getElementById('usersTable');
+
+  function syncLiveSearch() {
+    if (!userSearch || !usersTable) return;
+    const term = userSearch.value.trim().toLowerCase();
+    const rows = usersTable.querySelectorAll('tbody tr');
+
+    rows.forEach((row) => {
+      const searchBlob = row.dataset.search || row.innerText.toLowerCase();
+      row.style.display = searchBlob.includes(term) ? '' : 'none';
+    });
+  }
+
+  if (userSearch) {
+    let searchTimer = null;
+    userSearch.addEventListener('input', () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(syncLiveSearch, 100);
+    });
+    syncLiveSearch();
+  }
+
+  // Department sidebar search and copy actions
+  const deptSearch = document.getElementById('deptSearch');
+  const deptItems = document.querySelectorAll('.department-item');
+
+  function syncDeptSearch() {
+    if (!deptSearch) return;
+    const term = deptSearch.value.trim().toLowerCase();
+    deptItems.forEach((item) => {
+      const blob = item.dataset.search || item.innerText.toLowerCase();
+      item.style.display = blob.includes(term) ? '' : 'none';
+    });
+  }
+
+  if (deptSearch) {
+    let deptTimer = null;
+    deptSearch.addEventListener('input', () => {
+      window.clearTimeout(deptTimer);
+      deptTimer = window.setTimeout(syncDeptSearch, 80);
+    });
+    syncDeptSearch();
+  }
+
+  // Smooth-scroll to department main when a department is selected
+  (function scrollToSelected() {
+    const selectedDept = {{ 'true' if selected_department else 'false' }};
+    if (!selectedDept) return;
+    const target = document.getElementById('department-main');
+    if (target && typeof target.scrollIntoView === 'function') {
+      setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    }
+    // also bring the active sidebar item into view
+    try {
+      const active = document.querySelector('.department-item.active');
+      if (active && typeof active.scrollIntoView === 'function') {
+        setTimeout(() => active.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
+      }
+    } catch (e) {
+      // noop
+    }
+    // after scrolling to the department, reveal the filter panel (levels)
+    try {
+      setTimeout(() => {
+        const filterPanel = document.querySelector('#department-main .filter-panel');
+        if (filterPanel && typeof filterPanel.scrollIntoView === 'function') {
+          filterPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 260);
+    } catch (e) {
+      // noop
+    }
+  })();
+</script>
+{% endblock %}

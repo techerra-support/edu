@@ -53,3 +53,7 @@ __pycache__/
 *.pyc
 venv/
 data/
+!data/
+!data/demo_seed.json
+server.err.log
+server.out.log

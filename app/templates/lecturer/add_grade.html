@@ -7,7 +7,7 @@
   <p>You can only enter results for students who match the department and level of the course assigned to you.</p>
 </div>
 
-<div class="form-card">
+<div class="form-card compact-card">
   {% if courses %}
   <form method="POST" action="{{ url_for('lecturer.add_grade') }}">
     <div class="form-group">
@@ -16,7 +16,7 @@
         <option value="">Select assigned course</option>
         {% for c in courses %}
         <option value="{{ c.id }}" data-department="{{ c.department or '' }}" data-level="{{ c.level or '' }}">
-          {{ c.course_code }} - {{ c.title }}{% if c.department or c.level %} ({{ c.department or 'All Departments' }}{% if c.level %}, {{ c.level }} Level{% endif %}){% endif %}
+          {{ c.course_code }} - {{ c.title }}{% if c.department or c.level or c.units %} ({{ c.department or 'All Departments' }}{% if c.level %}, {{ c.level }} Level{% endif %}{% if c.units %}, {{ c.units }} Unit{% if c.units != 1 %}s{% endif %}{% endif %}){% endif %}
         </option>
         {% endfor %}
       </select>
