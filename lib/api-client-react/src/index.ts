@@ -3,12 +3,16 @@
  * Provides React Query hooks and API communication utilities
  */
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryOptions, type UseQueryResult } from "@tanstack/react-query";
 
 /**
  * Hook for fetching data from the API
  */
-export function useApiQuery(key: unknown[], fn: () => Promise<any>, options?: any) {
+export function useApiQuery<T = any>(
+  key: unknown[],
+  fn: () => Promise<T>,
+  options?: Omit<UseQueryOptions<T>, 'queryKey' | 'queryFn'>
+): UseQueryResult<T> {
   return useQuery({
     queryKey: Array.isArray(key) ? key : [key],
     queryFn: fn,
@@ -19,14 +23,18 @@ export function useApiQuery(key: unknown[], fn: () => Promise<any>, options?: an
 /**
  * Hook for mutations to the API
  */
-export function useApiMutation(fn: (data: any) => Promise<any>, options?: any) {
-  return useQuery({
-    queryKey: ["mutation"],
-    queryFn: async () => {
-      return fn({});
-    },
-    ...options,
-  });
+export function useApiMutation<TData = any, TVariables = any>(
+  fn: (data: TVariables) => Promise<TData>,
+  options?: any
+): any {
+  // Placeholder mutation hook - actual useMutation would be implemented here
+  return {
+    mutate: (vars: TVariables) => fn(vars),
+    isPending: false,
+    data: null,
+    error: null,
+  };
 }
 
-export default { useApiQuery, useApiMutation };
+export const hooks = { useApiQuery, useApiMutation } as const;
+export default hooks;
