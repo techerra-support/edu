@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "../routes/auth";
+
+const JWT_SECRET = process.env.JWT_SECRET || "your-jwt-secret-change-in-production";
 
 export interface AuthRequest extends Request {
   user?: { userId: number; role: string; email: string; name: string };

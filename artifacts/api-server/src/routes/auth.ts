@@ -11,7 +11,7 @@ import {
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
-const JWT_SECRET = process.env.JWT_SECRET || "your-jwt-secret-change-in-production";
+export const JWT_SECRET = process.env.JWT_SECRET || "your-jwt-secret-change-in-production";
 
 router.post("/register", async (req, res) => {
   const parsed = RegisterUserBody.safeParse(req.body);
