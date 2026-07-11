@@ -259,8 +259,8 @@ def _upgrade_course_table_for_shared_departments():
         connection.execute(text("ALTER TABLE course RENAME TO course_legacy"))
         db.metadata.tables['course'].create(connection)
         connection.execute(text("""
-            INSERT INTO course (id, course_code, title, department, level, lecturer_id, created_at)
-            SELECT id, course_code, title, COALESCE(department, 'General'), level, lecturer_id, created_at
+            INSERT INTO course (id, course_code, title, department, level, lecturer_id, created_at, units)
+            SELECT id, course_code, title, COALESCE(department, 'General'), level, lecturer_id, created_at, COALESCE(units, 3)
             FROM course_legacy
         """))
         connection.execute(text("DROP TABLE course_legacy"))
