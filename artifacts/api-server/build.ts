@@ -54,6 +54,11 @@ async function buildAll() {
       !(pkg.dependencies?.[dep]?.startsWith("workspace:")),
   );
 
+  // Add workspace packages as externals since they won't be available in the bundle
+  const workspacePackages = Object.keys(pkg.dependencies || {}).filter(
+    (dep) => pkg.dependencies?.[dep]?.startsWith("workspace:"),
+  );
+
   await esbuild({
     entryPoints: [path.resolve(__dirname, "src/index.ts")],
     platform: "node",
@@ -64,7 +69,7 @@ async function buildAll() {
       "process.env.NODE_ENV": '"production"',
     },
     minify: true,
-    external: externals,
+    external: [...externals, ...workspacePackages],
     logLevel: "info",
   });
 }
