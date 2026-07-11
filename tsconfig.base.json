@@ -22,7 +22,7 @@
     "types": [],
     "customConditions": ["workspace"],
     "paths": {
-      "@workspace/*": ["./lib/*"]
+      "@workspace/*": ["./lib/*/src"]
     }
   }
 }
